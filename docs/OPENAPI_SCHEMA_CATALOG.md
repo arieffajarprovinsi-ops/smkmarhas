@@ -181,7 +181,8 @@ properties:
   - `CreateTeacherDto` (Roles: `SUPER_ADMIN`, `HUMAS_EDITOR`): required `fullName` (`2..160`), `roleTitle` (`max 160`), `unit` (`max 120`); opsional `slug` (`max 191`), `nipNuptk` (`max 60`), `bio`, `education` (`max 255`), `expertise` (`max 255`), `experience`, `email` (`max 160`), `photoUrl` (`max 500`), `isFeatured`, `isLeadership`, `orgTier` (`int 1..4`), `reportsToId` (`max 191`), `isActive`, `sortOrder`.
 - **Sarana (`Facility` - `/fasilitas` & `/admin/facilities`)**:
   - `CreateFacilityDto`: required `title` (`3..200`), `subtitle` (`max 200`), `category` (`max 100`), `description` (`min 5`), `capacity` (`max 100`), `imageUrl` (`max 500`); opsional `specs` (`string[]`), `campus` (`KAMPUS_1`|`KAMPUS_2`), `gallery_images`, `showOnHome`, `isActive`, `sortOrder`.
-- **Ekstrakurikuler (`Extracurricular` - `/ekstrakurikuler` & `/admin/extracurriculars`)**:
+- **Ekstrakurikuler (`Extracurricular` - `/ekstrakurikuler`, `/ekstrakurikuler/[slug]` & `/admin/extracurriculars`)**:
+  - Public: `GET /public/extracurriculars`, `GET /public/extracurriculars/:slug` (mengembalikan objek lengkap beserta `objectives`, `activities`, dan `gallery_images`).
   - `CreateExtracurricularDto`: required `title` (`2..180`), `category` (`max 100`), `schedule` (`max 120`), `description` (`min 5`), `imageUrl` (`max 500`); opsional `coachName` (`max 150`), `achievementsNote` (`max 255`), `isActive`, `sortOrder`.
 - **Galeri (`GalleryItem` - `/galeri` & `/admin/galleries`)**:
   - `CreateGalleryDto`: required `title` (`2..200`), `category` (`max 80`), `imageUrl` (`max 500`); opsional `caption`, `eventDate` (`max 60`), `media_type` (`PHOTO`|`VIDEO`), `video_url` (`max 500`), `isFeatured`, `sortOrder`.

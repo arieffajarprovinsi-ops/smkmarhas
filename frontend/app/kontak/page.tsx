@@ -95,10 +95,7 @@ export default function ContactPage() {
 
         {/* Centered Copy & Daftar SPMB CTA */}
         <div className="absolute inset-x-0 top-[15%] z-30 flex flex-col items-center px-5 text-center sm:top-auto sm:bottom-11 md:bottom-14">
-          <p className="text-[11px] font-semibold tracking-[0.22em] text-sky-300 uppercase drop-shadow">
-            Layanan Resmi &bull; SMK Marhas Margahayu
-          </p>
-          <h1 className="font-display mt-2 text-3xl font-semibold tracking-tight text-white drop-shadow-[0_2px_14px_rgba(0,0,0,0.45)] sm:text-5xl">
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-white drop-shadow-[0_2px_14px_rgba(0,0,0,0.45)] sm:text-5xl">
             Hubungi Kami
           </h1>
           <p className="mt-3 max-w-md text-xs font-medium leading-relaxed text-white/95 drop-shadow sm:text-base">

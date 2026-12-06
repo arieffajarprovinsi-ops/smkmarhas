@@ -11,6 +11,7 @@ interface SitemapDataResponse {
   announcements: Array<{ slug: string; updatedAt: string }>;
   achievements: Array<{ slug: string; updatedAt: string }>;
   jobs: Array<{ slug: string; updatedAt: string }>;
+  extracurriculars?: Array<{ slug: string; updatedAt: string }>;
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -67,6 +68,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: item.updatedAt,
       changeFrequency: "daily" as const,
       priority: 0.85,
+    })),
+    ...(dynamicData.extracurriculars || []).map((item) => ({
+      url: `${BASE_URL}/ekstrakurikuler/${item.slug}`,
+      lastModified: item.updatedAt,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
     })),
   ];
 

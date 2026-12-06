@@ -706,6 +706,23 @@ export const DOC_PAGES: DocPageItem[] = [
               ],
             },
           },
+          {
+            method: "GET",
+            path: "/api/v1/public/extracurriculars/:slug",
+            auth: "Public · Cache 60s",
+            description: "Mengambil rincian lengkap satu ekstrakurikuler (jadwal, pembina, capaian, objectives, activities, gallery_images).",
+            schema: {
+              parameters: [
+                { name: "slug", in: "path", type: "string", required: true, description: "Slug atau ID ekstrakurikuler." },
+              ],
+              responseStatus: 200,
+              responseSchemaName: "ApiEnvelope<Extracurricular>",
+              responseFields: [
+                { name: "title / category / schedule / coachName / achievementsNote", type: "string", description: "Informasi inti kegiatan ekstrakurikuler." },
+                { name: "objectives / activities / gallery_images", type: "string[]", description: "Daftar fokus pembinaan, agenda rutin & galeri." },
+              ],
+            },
+          },
         ],
       },
     ],

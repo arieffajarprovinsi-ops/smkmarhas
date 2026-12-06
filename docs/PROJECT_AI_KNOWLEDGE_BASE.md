@@ -45,7 +45,7 @@ Dokumen ini adalah **memori arsitektur menyeluruh** proyek monorepo **SMK Marhas
 | `/guru-staf` | `app/guru-staf/page.tsx` | `GET /public/teachers` + komponen `ManagementOrgTree` |
 | `/guru-staf/[slug]` | `app/guru-staf/[slug]/page.tsx` | `GET /public/teachers/:slugOrId` |
 | `/fasilitas` | `app/fasilitas/page.tsx` | `GET /public/facilities` (`KAMPUS_1` & `KAMPUS_2`) |
-| `/ekstrakurikuler` | `app/ekstrakurikuler/page.tsx` | `GET /public/extracurriculars` |
+| `/ekstrakurikuler` & `/ekstrakurikuler/[slug]` | `app/ekstrakurikuler/...` | `GET /public/extracurriculars` (banner visual full-bleed ke ujung layar + nomor urut ujung `01`) & `GET /public/extracurriculars/:slug` |
 | `/prestasi` & `/prestasi/[slug]` | `app/prestasi/...` | `GET /public/achievements` & `/:slugOrId` |
 | `/berita` & `/berita/[slug]` | `app/berita/...` | `GET /public/news` & `/:slugOrId`, `POST /public/analytics/hit` |
 | `/pengumuman` & `/pengumuman/[slug]` | `app/pengumuman/...` | `GET /public/announcements` & `/:slugOrId` |
@@ -77,6 +77,11 @@ Navigasi sidebar & `Ctrl+K` di `AdminShell.tsx` (`NAV_ITEMS`) dipisahkan per **5
 - `lib/admin-docs-data.ts`: Definisi halaman dokumentasi + skema OpenAPI terstruktur untuk `/admin/panduan`.
 - `components/ui/`: `card.tsx`, `chart.tsx`, `skeleton.tsx`, `c-chart-21.tsx`.
 - `components/lightswind/`: `toggle-theme.tsx` (`ToggleTheme` dengan animasi View Transitions `animationType="circle-spread"` untuk perpindahan Light/Dark Mode dashboard), `seasonal-hover-cards.tsx`, `sliding-logo-marquee.tsx`.
+- `components/student-works/`: Katalog terbuka karya siswa PPLG (`StudentWorksSandbox.tsx` dengan `LazyViewportSlot` per modul untuk performa nol-lag, `three-d-hover-gallery.tsx`, `three-d-image-ring.tsx`, `three-d-marquee.tsx`, `three-d-scroll-trigger.tsx`, `stylish-carousel.tsx`, `ai-code-block.tsx`, `app-dock.tsx`, `invoice-printer.tsx`) serta mode Lensa Zoom Optik CNC & galeri komponen mesin/baut (`precision-lens.tsx`) untuk TMO dan kartu identitas fisika Verlet (`lanyard-badge.tsx`) pada bagian penutup jurusan.
+- `components/ProgramCompetenciesShowcase.tsx`: Kartu infografik Kompetensi Inti Jurusan (gaya kapsul progresif untuk PPLG & kartu putih beralas trapesium berundak untuk Teknik Mesin).
+- `components/ProgramHeadShowcaseCard.tsx`: Kartu profil Ketua Program Keahlian lengkap dengan foto Kaprog dinamis & ringkasan dual-panel Program & Prospek Karier.
+- `components/TmoWorkPrinciplesBoard.tsx`: Papan SOP Prinsip Kerja & Keamanan Bengkel K3/5R berselang-seling untuk Teknik Mesin Plus Otomotif.
+- `components/BkkPanduanChevron.tsx`: Alur panduan pelamar BKK bergaya bar chevron berangka & kartu aksen putus-putus pada `/bursa-kerja`.
 - `components/admin/`: `AdminShell.tsx`, `AdminPrimitives.tsx`, `AdminModal.tsx`, `AdminSelect.tsx`, `ImageUploadField.tsx`, `DocumentUploadField.tsx`, `MediaPickerModal.tsx`, `RichContentEditor.tsx`.
 
 ---
