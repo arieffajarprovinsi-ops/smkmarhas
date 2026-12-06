@@ -1,0 +1,145 @@
+@import 'tailwindcss';
+@theme inline {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-serif-quote: var(--font-playfair), Georgia, serif;
+  --font-signature: var(--font-caveat), cursive;
+}
+
+:root {
+  --marhas-body-bg: #092218;
+  --marhas-ink-dark: #0d261c;
+  --marhas-ink-muted: #42574d;
+  --marhas-ink-subtle: #5e756a;
+  --marhas-primary: #0f6e47;
+  --marhas-primary-dark: #094e32;
+  --marhas-primary-soft: #eef7f2;
+  --marhas-accent: #f4c430;
+  --marhas-accent-hover: #eab308;
+  --marhas-accent-light: #fde047;
+  --marhas-accent-text: #92400e;
+  --marhas-accent-soft: #fef9c3;
+
+  /* Shadcn & Chart design tokens */
+  --background: #ffffff;
+  --foreground: #111315;
+  --card: #ffffff;
+  --card-foreground: #111315;
+  --muted: #f4f5f3;
+  --muted-foreground: #5e756a;
+  --border: #e2e8f0;
+  --destructive: #ef4444;
+  --chart-1: #0f6e47;
+  --chart-2: #d8f664;
+  --chart-3: #f58d42;
+  --chart-4: #111315;
+  --chart-5: #10b981;
+}
+
+.dark {
+  --background: #16191f;
+  --foreground: #f8fafc;
+  --card: #16191f;
+  --card-foreground: #f8fafc;
+  --muted: #1e293b;
+  --muted-foreground: #94a3b8;
+  --border: rgba(255, 255, 255, 0.1);
+  --destructive: #f87171;
+  --chart-1: #d8f664;
+  --chart-2: #34d399;
+  --chart-3: #fb923c;
+  --chart-4: #60a5fa;
+  --chart-5: #2dd4bf;
+}
+
+@keyframes marhas-dropdown-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.marhas-combobox-panel {
+  animation: marhas-dropdown-in 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: top center;
+}
+
+.marhas-combobox-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+  scroll-behavior: smooth;
+  background-color: #092218;
+  color: #ffffff;
+}
+
+/* Hide native root & container scrollbars cleanly so only FloatingScrollbar renders transparently over full-bleed pages */
+html,
+body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+@keyframes marquee-rtl {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee-rtl {
+  animation: marquee-rtl 34s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee-rtl-slow {
+  animation: marquee-rtl 42s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee-rtl-ultra-slow {
+  animation: marquee-rtl 85s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee-rtl:hover,
+.animate-marquee-rtl-slow:hover,
+.animate-marquee-rtl-ultra-slow:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body {
+    scroll-behavior: auto;
+  }
+  .animate-marquee-rtl,
+  .animate-marquee-rtl-slow,
+  .animate-marquee-rtl-ultra-slow {
+    animation-play-state: paused;
+  }
+}
+
+/* Defer layout & paint of offscreen below-the-fold sections on mobile/desktop */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 640px;
+}

@@ -1,0 +1,12 @@
+# Root monorepo gitignore - protect secrets & runtime uploads
+.env
+.env.*
+!.env.example
+**/node_modules/
+**/dist/
+**/.next/
+backend/storage/uploads/*
+!backend/storage/uploads/.gitkeep
+*.log
+.DS_Store
+Thumbs.db
