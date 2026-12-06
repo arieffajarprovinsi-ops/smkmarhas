@@ -75,27 +75,6 @@
   scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
 }
 
-@keyframes marhas-float-gentle {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) rotate(-2deg);
-  }
-  50% {
-    transform: translate3d(0, -10px, 0) rotate(-0.5deg);
-  }
-}
-
-.animate-marhas-float {
-  animation: marhas-float-gentle 5.8s ease-in-out infinite;
-  will-change: transform;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-marhas-float {
-    animation: none;
-  }
-}
-
 html,
 body {
   margin: 0;

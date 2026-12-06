@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import BkkApplyForm from "@/components/BkkApplyForm";
+import BkkPanduanChevron from "@/components/BkkPanduanChevron";
 import EditorialSelect from "@/components/EditorialSelect";
 import Navbar from "@/components/Navbar";
 import { API_BASE_URL, type ApiEnvelope, publicFetch, resolveMediaUrl } from "@/lib/api";
@@ -1206,13 +1207,13 @@ export default function BursaKerjaPage() {
           </div>
         </section>
 
-        {/* Friendly Alur & Mitra Rekrutmen */}
-        <section className="mt-16 rounded-[28px] border border-slate-200/80 bg-slate-50/70 p-6 sm:p-10">
-          <div className="flex flex-col justify-between gap-4 border-b border-slate-200/70 pb-6 md:flex-row md:items-end">
+        {/* Friendly Alur & Mitra Rekrutmen (Gambar 3 Chevron Infographic Guide) */}
+        <section className="mt-16 border-t border-slate-200/80 pt-14">
+          <div className="flex flex-col justify-between gap-4 pb-6 md:flex-row md:items-end">
             <div>
-              <span className="inline-flex rounded-full bg-sky-50 px-3.5 py-1 text-xs font-semibold text-[#007cc3] ring-1 ring-sky-200/70">
+              <p className="text-xs font-bold tracking-[0.2em] text-[#007cc3] uppercase">
                 Panduan Singkat BKK
-              </span>
+              </p>
               <h2 className="font-display mt-3 text-2xl font-bold tracking-tight text-[#0b2340] sm:text-3xl">
                 3 Langkah Mudah Menuju Dunia Kerja
               </h2>
@@ -1229,74 +1230,25 @@ export default function BursaKerjaPage() {
             </Link>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
-            {PLACEMENT_STEPS.map((item, idx) => (
-              <div
-                key={item.step}
-                className="flex flex-col justify-between rounded-[22px] border border-slate-200/70 bg-white p-6 shadow-[0_6px_22px_rgba(15,23,42,0.03)]"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-3">
-                    <span
-                      className={`inline-flex rounded-full px-3 py-1 text-xs font-bold ${item.tone}`}
-                    >
-                      {item.step}
-                    </span>
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-50 text-[#007cc3]">
-                      {idx === 0 && (
-                        <svg
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth={1.9}
-                          className="h-4 w-4"
-                          aria-hidden="true"
-                        >
-                          <path d="M9 11l3 3L22 4" />
-                          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-                        </svg>
-                      )}
-                      {idx === 1 && (
-                        <svg
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth={1.9}
-                          className="h-4 w-4"
-                          aria-hidden="true"
-                        >
-                          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                          <circle cx="9" cy="7" r="4" />
-                          <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-                          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                        </svg>
-                      )}
-                      {idx === 2 && (
-                        <svg
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth={1.9}
-                          className="h-4 w-4"
-                          aria-hidden="true"
-                        >
-                          <rect width="20" height="14" x="2" y="7" rx="2" />
-                          <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
-                        </svg>
-                      )}
-                    </span>
-                  </div>
-
-                  <h3 className="mt-4 text-base font-bold text-[#0b2340]">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-slate-500 sm:text-sm">
-                    {item.desc}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
+          <BkkPanduanChevron
+            steps={PLACEMENT_STEPS.map((item, idx) => ({
+              step: item.step,
+              title: item.title,
+              desc: item.desc,
+              actionLabel:
+                idx === 0
+                  ? "Pilih Lowongan"
+                  : idx === 1
+                    ? "Cek Status Lamaran"
+                    : "Hubungi Tim BKK",
+              actionHref:
+                idx === 0
+                  ? "#lowongan"
+                  : idx === 1
+                    ? "#cek-lamaran"
+                    : "/kontak",
+            }))}
+          />
 
           {/* Partner Wall */}
           <div className="mt-10 border-t border-slate-200/70 pt-8">

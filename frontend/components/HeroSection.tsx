@@ -9,13 +9,13 @@ export default function HeroSection() {
 
   return (
     <section className="relative h-screen min-h-[660px] w-full overflow-hidden bg-[#0b3d28] select-none">
-      {/* Layer 1: Full HD SMK Marhas Building & Sky Background */}
+      {/* Layer 1: Full HD SMK Marhas Building & Sky Background (Expanded after removing side student cutouts) */}
       <img
         src="/images/hero-marhas-bg.webp"
         alt="Gedung SMK Marhas Margahayu - SMK Pusat Keunggulan"
         fetchPriority="high"
         decoding="async"
-        className="absolute inset-0 z-0 h-full w-full origin-[50%_58%] scale-[1.1] object-cover object-center"
+        className="absolute inset-0 z-0 h-full w-full origin-[49%_56%] scale-[1.06] object-cover object-[49%_center] sm:scale-[1.28] lg:scale-[1.46]"
       />
 
       {/* Subtle atmospheric top & bottom readability vignette */}
@@ -23,24 +23,8 @@ export default function HeroSection() {
         className="pointer-events-none absolute inset-0 z-[5]"
         style={{
           background:
-            "linear-gradient(180deg, rgba(9,34,24,0.38) 0%, rgba(9,34,24,0.03) 26%, rgba(9,34,24,0) 64%, rgba(7,22,16,0.48) 100%)",
+            "linear-gradient(180deg, rgba(9,34,24,0.38) 0%, rgba(9,34,24,0.03) 26%, rgba(9,34,24,0) 64%, rgba(7,22,16,0.52) 100%)",
         }}
-      />
-
-      {/* Layer 2: Left & Right Student Models (HD Cutouts) */}
-      <img
-        src="/images/model-left.webp"
-        alt="Siswi SMK Marhas Margahayu mengenakan seragam praktik"
-        fetchPriority="high"
-        decoding="async"
-        className="pointer-events-none absolute bottom-0 -left-7 z-20 h-[41vh] w-auto object-contain object-bottom drop-shadow-lg sm:-left-2 sm:h-[56vh] sm:drop-shadow-[0_14px_28px_rgba(0,0,0,0.45)] md:left-0 md:h-[64vh] lg:left-1 lg:h-[72vh] xl:left-3 xl:h-[76vh]"
-      />
-      <img
-        src="/images/model-right.webp"
-        alt="Siswi SMK Marhas Margahayu mengenakan seragam sekolah"
-        fetchPriority="high"
-        decoding="async"
-        className="pointer-events-none absolute -right-9 bottom-0 z-20 h-[41vh] w-auto object-contain object-bottom drop-shadow-lg sm:-right-2 sm:h-[56vh] sm:drop-shadow-[0_14px_28px_rgba(0,0,0,0.45)] md:right-0 md:h-[64vh] lg:right-1 lg:h-[72vh] xl:right-3 xl:h-[76vh]"
       />
 
       {/* Subtle bottom courtyard gradient for crisp bottom CTA contrast */}
