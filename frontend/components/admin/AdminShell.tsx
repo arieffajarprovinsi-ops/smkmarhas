@@ -18,18 +18,17 @@ import {
   Megaphone,
   Menu,
   MessageSquareText,
-  Moon,
   Newspaper,
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
   Search,
   Settings,
-  Sun,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import { ToggleTheme } from "@/components/lightswind/toggle-theme";
 import { useAdmin } from "@/lib/admin-context";
 
 type AdminRole = "SUPER_ADMIN" | "HUMAS_EDITOR" | "BKK_OFFICER" | "SPMB_PANITIA";
@@ -66,13 +65,6 @@ const NAV_ITEMS: NavItem[] = [
     roles: ALL_ROLES,
   },
   {
-    label: "Prestasi Siswa",
-    category: "Publikasi",
-    href: "/admin/prestasi",
-    icon: Award,
-    roles: ["SUPER_ADMIN", "HUMAS_EDITOR"],
-  },
-  {
     label: "Berita Sekolah",
     category: "Publikasi",
     href: "/admin/berita",
@@ -80,37 +72,44 @@ const NAV_ITEMS: NavItem[] = [
     roles: ["SUPER_ADMIN", "HUMAS_EDITOR"],
   },
   {
+    label: "Prestasi Siswa",
+    category: "Publikasi",
+    href: "/admin/prestasi",
+    icon: Award,
+    roles: ["SUPER_ADMIN", "HUMAS_EDITOR"],
+  },
+  {
     label: "Jurusan & Karya",
-    category: "Akademik",
+    category: "Profil & Aset",
     href: "/admin/jurusan",
     icon: Cpu,
     roles: ["SUPER_ADMIN", "HUMAS_EDITOR"],
   },
   {
-    label: "Bursa Kerja BKK",
-    category: "Karier",
-    href: "/admin/bkk",
-    icon: Briefcase,
-    badgeKey: "newApplications",
-    roles: ["SUPER_ADMIN", "BKK_OFFICER"],
-  },
-  {
     label: "Profil & Sarana",
-    category: "Sekolah",
+    category: "Profil & Aset",
     href: "/admin/profil-sekolah",
     icon: Building2,
     roles: ["SUPER_ADMIN", "HUMAS_EDITOR"],
   },
   {
     label: "Pustaka Media",
-    category: "Aset",
+    category: "Profil & Aset",
     href: "/admin/pustaka",
     icon: HardDrive,
     roles: ALL_ROLES,
   },
   {
+    label: "Bursa Kerja BKK",
+    category: "Karier & Layanan",
+    href: "/admin/bkk",
+    icon: Briefcase,
+    badgeKey: "newApplications",
+    roles: ["SUPER_ADMIN", "BKK_OFFICER"],
+  },
+  {
     label: "Interaksi & Mitra",
-    category: "Layanan",
+    category: "Karier & Layanan",
     href: "/admin/interaksi",
     icon: MessageSquareText,
     badgeKey: "unreadInquiries",
@@ -118,21 +117,19 @@ const NAV_ITEMS: NavItem[] = [
   },
   {
     label: "Pengaturan",
-    category: "Sistem",
+    category: "Sistem & Referensi",
     href: "/admin/pengaturan",
     icon: Settings,
     roles: ALL_ROLES,
   },
   {
     label: "Panduan & API",
-    category: "Dokumentasi",
+    category: "Sistem & Referensi",
     href: "/admin/panduan",
     icon: BookOpen,
     roles: ALL_ROLES,
   },
 ];
-
-const NAV_ROW_HEIGHT = 44;
 
 export default function AdminShell({
   children,
@@ -145,7 +142,7 @@ export default function AdminShell({
     user,
     authReady,
     isDark,
-    toggleTheme,
+    setDarkTheme,
     logout,
     badges,
     toasts,
@@ -163,7 +160,6 @@ export default function AdminShell({
   const [dateText, setDateText] = useState("");
 
   const isLoginRoute = pathname === "/admin/login";
-  const canvasHex = isDark ? "#0d0f12" : "#f4f5f3";
 
   useEffect(() => {
     const updateClock = () => {
@@ -200,6 +196,13 @@ export default function AdminShell({
   }, [authReady, user, isLoginRoute, router]);
 
   useEffect(() => {
+    document.documentElement.classList.toggle("dark", isDark);
+    return () => {
+      document.documentElement.classList.remove("dark");
+    };
+  }, [isDark]);
+
+  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -229,6 +232,16 @@ export default function AdminShell({
 
   const currentNav = visibleNavItems[activeIndex] ?? visibleNavItems[0] ?? NAV_ITEMS[0];
 
+  const groupedNavSections = useMemo(() => {
+    const map = new Map<string, NavItem[]>();
+    for (const item of visibleNavItems) {
+      const list = map.get(item.category) || [];
+      list.push(item);
+      map.set(item.category, list);
+    }
+    return Array.from(map.entries());
+  }, [visibleNavItems]);
+
   const filteredCmd = useMemo(() => {
     const q = cmdQuery.trim().toLowerCase();
     if (!q) return visibleNavItems;
@@ -238,6 +251,16 @@ export default function AdminShell({
         i.category.toLowerCase().includes(q),
     );
   }, [cmdQuery, visibleNavItems]);
+
+  const groupedCmdSections = useMemo(() => {
+    const map = new Map<string, NavItem[]>();
+    for (const item of filteredCmd) {
+      const list = map.get(item.category) || [];
+      list.push(item);
+      map.set(item.category, list);
+    }
+    return Array.from(map.entries());
+  }, [filteredCmd]);
 
   const quickCreateHref =
     user?.role === "BKK_OFFICER"
@@ -340,139 +363,139 @@ export default function AdminShell({
           </button>
         )}
 
-        {/* Main Dark Capsule Body with Gliding Smooth Liquid S-Curve Cutout */}
+        {/* Main Dark Capsule Body with Categorized Menu Sections */}
         <div
-          className={`relative mt-3.5 flex flex-1 flex-col justify-between bg-[#111315] text-white shadow-[0_16px_38px_rgba(17,19,21,0.16)] ${
+          className={`relative mt-3.5 flex min-h-0 flex-1 flex-col justify-between bg-[#111315] text-white shadow-[0_16px_38px_rgba(17,19,21,0.16)] ${
             expanded
-              ? "w-full rounded-[38px] pt-5 pb-4"
-              : "w-[74px] items-center rounded-full pt-5 pb-4"
+              ? "w-full rounded-[34px] pt-4 pb-3.5"
+              : "w-[74px] items-center rounded-full pt-4 pb-3.5"
           }`}
         >
-          {/* Navigation Track */}
-          <nav className="relative w-full">
-            {/* Animated Smooth Liquid Cutout Notch (matches canvas color seamlessly) */}
-            {expanded ? (
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-[1px] z-10 h-[96px] w-[240px] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                style={{
-                  top: -26,
-                  transform: `translate3d(0, ${activeIndex * NAV_ROW_HEIGHT}px, 0)`,
-                }}
-              >
-                <svg
-                  viewBox="0 0 240 96"
-                  className="h-full w-full overflow-visible"
-                >
-                  <path
-                    d="M 240 0 C 240 13, 228 22, 210 22 L 28 22 A 26 26 0 0 0 28 74 L 210 74 C 228 74, 240 83, 240 96 Z"
-                    fill={canvasHex}
-                    className="transition-colors duration-300"
-                  />
-                </svg>
-              </div>
-            ) : (
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-[1px] z-10 h-[96px] w-[62px] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                style={{
-                  top: -26,
-                  transform: `translate3d(0, ${activeIndex * NAV_ROW_HEIGHT}px, 0)`,
-                }}
-              >
-                <svg
-                  viewBox="0 0 62 96"
-                  className="h-full w-full overflow-visible"
-                >
-                  <path
-                    d="M 62 0 C 62 13, 52 22, 38 22 L 28 22 A 26 26 0 0 0 28 74 L 38 74 C 52 74, 62 83, 62 96 Z"
-                    fill={canvasHex}
-                    className="transition-colors duration-300"
-                  />
-                </svg>
-              </div>
-            )}
-
-            {visibleNavItems.map((item, idx) => {
-              const Icon = item.icon;
-              const isActive = idx === activeIndex;
-              const count = item.badgeKey ? badges[item.badgeKey] : 0;
-
-              if (expanded) {
+          {/* Categorized Navigation Track */}
+          {expanded ? (
+            <nav className="min-h-0 w-full flex-1 overflow-y-auto px-3">
+              {groupedNavSections.map(([categoryName, items], groupIdx) => {
+                const isBottomSystem = categoryName === "Sistem & Referensi";
                 return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setMobileOpen(false)}
-                    style={{ height: `${NAV_ROW_HEIGHT}px` }}
-                    className="group relative z-20 flex w-full items-center pr-2.5 pl-[21px]"
+                  <div
+                    key={categoryName}
+                    className={
+                      groupIdx > 0
+                        ? `mt-2.5 border-t pt-2.5 ${
+                            isBottomSystem
+                              ? "border-white/[0.11]"
+                              : "border-white/[0.06]"
+                          }`
+                        : ""
+                    }
                   >
-                    <span
-                      className={`flex h-[38px] w-full items-center justify-between rounded-full px-4 text-[13px] transition-all duration-300 ${
-                        isActive
-                          ? "bg-white font-bold text-[#111315] shadow-[0_6px_18px_rgba(17,19,21,0.10)]"
-                          : "font-medium text-white/70 hover:bg-white/[0.07] hover:text-white"
-                      }`}
-                    >
-                      <span className="flex min-w-0 items-center gap-3">
-                        <Icon
-                          className={`h-[18px] w-[18px] shrink-0 ${
-                            isActive ? "stroke-[2.2] text-[#111315]" : "stroke-[1.9]"
-                          }`}
-                        />
-                        <span className="truncate">{item.label}</span>
-                      </span>
+                    <p className="mb-1 px-3.5 text-[10px] font-bold tracking-[0.12em] uppercase text-white/40">
+                      {categoryName}
+                    </p>
+                    <div className="space-y-0.5">
+                      {items.map((item) => {
+                        const Icon = item.icon;
+                        const isActive = item.href === currentNav.href;
+                        const count = item.badgeKey ? badges[item.badgeKey] : 0;
 
-                      {count > 0 && (
+                        return (
+                          <Link
+                            key={item.href}
+                            href={item.href}
+                            onClick={() => setMobileOpen(false)}
+                            className={`flex h-[38px] w-full items-center justify-between rounded-full px-3.5 text-[12.5px] transition-all duration-200 ${
+                              isActive
+                                ? "bg-white font-bold text-[#111315] shadow-[0_6px_18px_rgba(0,0,0,0.22)]"
+                                : "font-medium text-white/70 hover:bg-white/[0.08] hover:text-white"
+                            }`}
+                          >
+                            <span className="flex min-w-0 items-center gap-2.5">
+                              <Icon
+                                className={`h-[17px] w-[17px] shrink-0 ${
+                                  isActive
+                                    ? "stroke-[2.2] text-[#0f6e47]"
+                                    : "stroke-[1.9]"
+                                }`}
+                              />
+                              <span className="truncate">{item.label}</span>
+                            </span>
+
+                            {count > 0 ? (
+                              <span
+                                className={`ml-2 shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                                  isActive
+                                    ? "bg-[#d8f664] text-[#111315]"
+                                    : "bg-[#f58d42] text-white"
+                                }`}
+                              >
+                                {count}
+                              </span>
+                            ) : isActive ? (
+                              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#0f6e47]" />
+                            ) : null}
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </nav>
+          ) : (
+            <nav className="relative flex w-full flex-col items-center">
+              {groupedNavSections.map(([categoryName, items], groupIdx) => (
+                <div
+                  key={categoryName}
+                  className="flex w-full flex-col items-center"
+                >
+                  {groupIdx > 0 && (
+                    <span className="my-1.5 h-px w-6 rounded-full bg-white/12" />
+                  )}
+                  {items.map((item) => {
+                    const Icon = item.icon;
+                    const isActive = item.href === currentNav.href;
+                    const count = item.badgeKey ? badges[item.badgeKey] : 0;
+
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        className="group relative z-20 flex h-[37px] w-full items-center justify-center"
+                      >
                         <span
-                          className={`ml-2 shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-bold ${
+                          className={`relative flex h-[34px] w-[34px] items-center justify-center rounded-full transition-all duration-200 ${
                             isActive
-                              ? "bg-[#d8f664] text-[#111315]"
-                              : "bg-[#f58d42] text-white"
+                              ? "bg-white text-[#111315] shadow-[0_6px_16px_rgba(0,0,0,0.25)]"
+                              : "text-white/65 hover:bg-white/10 hover:text-white"
                           }`}
                         >
-                          {count}
+                          <Icon className="h-[18px] w-[18px] stroke-[2]" />
+
+                          {count > 0 && !isActive && (
+                            <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-[#f58d42] ring-2 ring-[#111315]" />
+                          )}
                         </span>
-                      )}
-                    </span>
-                  </Link>
-                );
-              }
 
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  style={{ height: `${NAV_ROW_HEIGHT}px` }}
-                  className="group relative z-20 flex w-full items-center justify-center"
-                >
-                  <span
-                    className={`relative flex h-[38px] w-[38px] items-center justify-center rounded-full transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                      isActive
-                        ? "translate-x-[7px] bg-white text-[#111315] shadow-[0_6px_16px_rgba(17,19,21,0.14)]"
-                        : "text-white/65 hover:bg-white/10 hover:text-white"
-                    }`}
-                  >
-                    <Icon className="h-5 w-5 stroke-[2]" />
-
-                    {count > 0 && !isActive && (
-                      <span className="absolute top-1.5 right-1.5 h-2.5 w-2.5 rounded-full bg-[#f58d42] ring-2 ring-[#111315]" />
-                    )}
-                  </span>
-
-                  {/* Smooth Floating Pill Tooltip on Hover */}
-                  <span className="pointer-events-none invisible absolute left-[82px] z-50 flex items-center gap-2 rounded-full bg-[#111315] px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap text-white opacity-0 shadow-xl transition-all duration-200 group-hover:visible group-hover:translate-x-1 group-hover:opacity-100">
-                    <span>{item.label}</span>
-                    {count > 0 && (
-                      <span className="rounded-full bg-[#d8f664] px-1.5 py-0.2 text-[10px] font-bold text-[#111315]">
-                        {count}
-                      </span>
-                    )}
-                  </span>
-                </Link>
-              );
-            })}
-          </nav>
+                        {/* Floating Category + Label Tooltip on Hover */}
+                        <span className="pointer-events-none invisible absolute left-[82px] z-50 flex items-center gap-2 rounded-2xl bg-[#111315] px-3.5 py-2 text-xs font-semibold whitespace-nowrap text-white opacity-0 shadow-xl ring-1 ring-white/10 transition-all duration-200 group-hover:visible group-hover:translate-x-1 group-hover:opacity-100">
+                          <span className="text-[10px] font-bold tracking-wider uppercase text-[#d8f664]">
+                            {item.category}
+                          </span>
+                          <span className="text-white/30">/</span>
+                          <span>{item.label}</span>
+                          {count > 0 && (
+                            <span className="rounded-full bg-[#d8f664] px-1.5 py-0.2 text-[10px] font-bold text-[#111315]">
+                              {count}
+                            </span>
+                          )}
+                        </span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              ))}
+            </nav>
+          )}
 
           {/* Bottom Operator Profile & Controls */}
           {expanded ? (
@@ -495,18 +518,13 @@ export default function AdminShell({
               </Link>
 
               <div className="flex shrink-0 items-center gap-1">
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  title={isDark ? "Mode Terang" : "Mode Gelap"}
-                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-white/65 transition hover:bg-white/12 hover:text-white"
-                >
-                  {isDark ? (
-                    <Sun className="h-4 w-4 text-[#d8f664]" />
-                  ) : (
-                    <Moon className="h-4 w-4" />
-                  )}
-                </button>
+                <ToggleTheme
+                  animationType="circle-spread"
+                  duration={520}
+                  isDark={isDark}
+                  onThemeChange={setDarkTheme}
+                  className="h-8 w-8 text-white/65 hover:bg-white/12 hover:text-white"
+                />
                 <button
                   type="button"
                   onClick={() => void handleLogout()}
@@ -528,18 +546,13 @@ export default function AdminShell({
                 <PanelLeftOpen className="h-4 w-4" />
               </button>
 
-              <button
-                type="button"
-                onClick={toggleTheme}
-                title={isDark ? "Mode Terang" : "Mode Gelap"}
-                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-white/65 transition hover:bg-white/10 hover:text-white"
-              >
-                {isDark ? (
-                  <Sun className="h-4 w-4 text-[#d8f664]" />
-                ) : (
-                  <Moon className="h-4 w-4" />
-                )}
-              </button>
+              <ToggleTheme
+                animationType="circle-spread"
+                duration={520}
+                isDark={isDark}
+                onThemeChange={setDarkTheme}
+                className="h-9 w-9 text-white/65 hover:bg-white/10 hover:text-white"
+              />
 
               <Link
                 href="/admin/pengaturan"
@@ -566,7 +579,7 @@ export default function AdminShell({
 
   return (
     <div
-      className={`flex h-screen w-screen overflow-hidden font-sans transition-colors duration-300 ${
+      className={`flex h-screen w-screen overflow-hidden font-sans ${
         isDark
           ? "dark bg-[#0d0f12] text-slate-100"
           : "bg-[#f4f5f3] text-[#111315]"
@@ -629,11 +642,15 @@ export default function AdminShell({
               >
                 <Link
                   href="/admin"
-                  className="font-medium text-slate-400 transition hover:text-[#111315]"
+                  className="font-medium text-slate-400 transition hover:opacity-80"
                 >
                   Beranda
                 </Link>
-                <span className="text-slate-300">/</span>
+                <span className="text-slate-400/60">/</span>
+                <span className="hidden font-medium text-slate-400 sm:inline">
+                  {currentNav.category}
+                </span>
+                <span className="hidden text-slate-400/60 sm:inline">/</span>
                 <span className="font-semibold">{currentNav.label}</span>
               </div>
             )}
@@ -712,6 +729,19 @@ export default function AdminShell({
               )}
             </Link>
 
+            {/* Lightswind Circle-Spread Theme Toggle */}
+            <ToggleTheme
+              animationType="circle-spread"
+              duration={520}
+              isDark={isDark}
+              onThemeChange={setDarkTheme}
+              className={`h-10 w-10 shadow-[0_4px_18px_rgba(17,19,21,0.03)] hover:scale-105 ${
+                isDark
+                  ? "bg-[#16191f] text-slate-200 hover:bg-white/10"
+                  : "bg-white text-[#111315] hover:bg-slate-50"
+              }`}
+            />
+
             {/* Clock Capsule + Date */}
             {clockText && (
               <div
@@ -780,32 +810,39 @@ export default function AdminShell({
                 className="w-full bg-transparent text-sm outline-none"
               />
             </div>
-            <div className="mt-2 max-h-72 space-y-0.5 overflow-y-auto px-1">
-              {filteredCmd.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <button
-                    key={item.href}
-                    type="button"
-                    onClick={() => {
-                      setCmdOpen(false);
-                      setCmdQuery("");
-                      router.push(item.href);
-                    }}
-                    className={`flex w-full cursor-pointer items-center justify-between rounded-full px-4 py-2.5 text-left text-xs transition ${
-                      isDark ? "hover:bg-white/8" : "hover:bg-[#f4f5f3]"
-                    }`}
-                  >
-                    <span className="flex items-center gap-2.5 font-semibold">
-                      <Icon className="h-4 w-4 text-slate-400" />
-                      {item.label}
-                    </span>
-                    <span className="text-[11px] text-slate-400">
-                      {item.category}
-                    </span>
-                  </button>
-                );
-              })}
+            <div className="mt-2 max-h-80 space-y-3 overflow-y-auto px-1 py-1">
+              {groupedCmdSections.map(([catName, catItems]) => (
+                <div key={catName}>
+                  <p className="mb-1 px-3.5 text-[10px] font-bold tracking-wider uppercase text-slate-400">
+                    {catName}
+                  </p>
+                  <div className="space-y-0.5">
+                    {catItems.map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <button
+                          key={item.href}
+                          type="button"
+                          onClick={() => {
+                            setCmdOpen(false);
+                            setCmdQuery("");
+                            router.push(item.href);
+                          }}
+                          className={`flex w-full cursor-pointer items-center justify-between rounded-full px-4 py-2 text-left text-xs transition ${
+                            isDark ? "hover:bg-white/8" : "hover:bg-[#f4f5f3]"
+                          }`}
+                        >
+                          <span className="flex items-center gap-2.5 font-semibold">
+                            <Icon className="h-4 w-4 text-slate-400" />
+                            {item.label}
+                          </span>
+                          <ArrowUpRight className="h-3.5 w-3.5 text-slate-400" />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </div>

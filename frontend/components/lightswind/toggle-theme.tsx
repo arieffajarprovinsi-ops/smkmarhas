@@ -1,0 +1,344 @@
+"use client";
+
+import { Moon, Sun } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+
+import { cn } from "@/lib/utils";
+
+export type ThemeAnimationType =
+  | "none"
+  | "circle-spread"
+  | "round-morph"
+  | "swipe-left"
+  | "swipe-up"
+  | "diag-down-right"
+  | "fade-in-out"
+  | "shrink-grow"
+  | "flip-x-in"
+  | "split-vertical"
+  | "swipe-right"
+  | "swipe-down"
+  | "wave-ripple";
+
+export interface ToggleThemeProps
+  extends React.ComponentPropsWithoutRef<"button"> {
+  duration?: number;
+  animationType?: ThemeAnimationType;
+  isDark?: boolean;
+  onThemeChange?: (nextDark: boolean) => void;
+  iconClassName?: string;
+}
+
+export const ToggleTheme = ({
+  className,
+  duration = 480,
+  animationType = "circle-spread",
+  isDark: controlledDark,
+  onThemeChange,
+  iconClassName = "h-4 w-4",
+  ...props
+}: ToggleThemeProps) => {
+  const [internalDark, setInternalDark] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
+  const isDark = controlledDark !== undefined ? controlledDark : internalDark;
+
+  useEffect(() => {
+    if (controlledDark !== undefined) return;
+
+    const updateTheme = () => {
+      setInternalDark(document.documentElement.classList.contains("dark"));
+    };
+
+    updateTheme();
+
+    const observer = new MutationObserver(updateTheme);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+
+    return () => observer.disconnect();
+  }, [controlledDark]);
+
+  useEffect(() => {
+    if (animationType === "flip-x-in") return;
+
+    let styleElement = document.getElementById(
+      "toggle-theme-vt-override",
+    ) as HTMLStyleElement | null;
+    if (!styleElement) {
+      styleElement = document.createElement("style");
+      styleElement.id = "toggle-theme-vt-override";
+      styleElement.textContent = `
+        ::view-transition-old(root),
+        ::view-transition-new(root) {
+          animation: none;
+          mix-blend-mode: normal;
+        }
+      `;
+      document.head.appendChild(styleElement);
+    }
+  }, [animationType]);
+
+  const applyThemeUpdate = useCallback(
+    (nextDark: boolean) => {
+      setInternalDark(nextDark);
+      document.documentElement.classList.toggle("dark", nextDark);
+      try {
+        localStorage.setItem("theme", nextDark ? "dark" : "light");
+        localStorage.setItem("marhas_admin_theme", nextDark ? "dark" : "light");
+      } catch {
+        // ignore storage restrictions
+      }
+      onThemeChange?.(nextDark);
+    },
+    [onThemeChange],
+  );
+
+  const handleToggle = useCallback(async () => {
+    const nextDark = !isDark;
+
+    if (
+      !buttonRef.current ||
+      typeof document === "undefined" ||
+      !("startViewTransition" in document) ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      applyThemeUpdate(nextDark);
+      return;
+    }
+
+    const docWithVT = document as Document & {
+      startViewTransition: (cb: () => void) => { ready: Promise<void> };
+    };
+
+    await docWithVT.startViewTransition(() => {
+      flushSync(() => {
+        applyThemeUpdate(nextDark);
+      });
+    }).ready;
+
+    const { top, left, width, height } =
+      buttonRef.current.getBoundingClientRect();
+    const x = left + width / 2;
+    const y = top + height / 2;
+    const maxRadius = Math.hypot(
+      Math.max(left, window.innerWidth - left),
+      Math.max(top, window.innerHeight - top),
+    );
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+
+    switch (animationType) {
+      case "circle-spread":
+        document.documentElement.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${maxRadius}px at ${x}px ${y}px)`,
+            ],
+          },
+          {
+            duration,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+            pseudoElement: "::view-transition-new(root)",
+          },
+        );
+        break;
+
+      case "round-morph":
+        document.documentElement.animate(
+          [
+            { opacity: 0, transform: "scale(0.8) rotate(5deg)" },
+            { opacity: 1, transform: "scale(1) rotate(0deg)" },
+          ],
+          {
+            duration: duration * 1.2,
+            easing: "cubic-bezier(0.68, -0.55, 0.265, 1.55)",
+            pseudoElement: "::view-transition-new(root)",
+          },
+        );
+        break;
+
+      case "swipe-left":
+        document.documentElement.animate(
+          {
+            clipPath: [`inset(0 0 0 ${viewportWidth}px)`, `inset(0 0 0 0)`],
+          },
+          {
+            duration,
+            easing: "cubic-bezier(0.2, 0, 0, 1)",
+            pseudoElement: "::view-transition-new(root)",
+          },
+        );
+        break;
+
+      case "swipe-up":
+        document.documentElement.animate(
+          {
+            clipPath: [`inset(${viewportHeight}px 0 0 0)`, `inset(0 0 0 0)`],
+          },
+          {
+            duration,
+            easing: "cubic-bezier(0.2, 0, 0, 1)",
+            pseudoElement: "::view-transition-new(root)",
+          },
+        );
+        break;
+
+      case "diag-down-right":
+        document.documentElement.animate(
+          {
+            clipPath: [
+              `polygon(0 0, 0 0, 0 0, 0 0)`,
+              `polygon(0 0, 100% 0, 100% 100%, 0 100%)`,
+            ],
+          },
+          {
+            duration: duration * 1.5,
+            easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+            pseudoElement: "::view-transition-new(root)",
+          },
+        );
+        break;
+
+      case "fade-in-out":
+        document.documentElement.animate(
+          { opacity: [0, 1] },
+          {
+            duration: duration * 0.5,
+            easing: "ease-in-out",
+            pseudoElement: "::view-transition-new(root)",
+          },
+        );
+        break;
+
+      case "shrink-grow":
+        document.documentElement.animate(
+          [
+            { transform: "scale(0.9)", opacity: 0 },
+            { transform: "scale(1)", opacity: 1 },
+          ],
+          {
+            duration: duration * 1.2,
+            easing: "cubic-bezier(0.19, 1, 0.22, 1)",
+            pseudoElement: "::view-transition-new(root)",
+          },
+        );
+        document.documentElement.animate(
+          [
+            { transform: "scale(1)", opacity: 1 },
+            { transform: "scale(1.05)", opacity: 0 },
+          ],
+          {
+            duration: duration * 1.2,
+            easing: "cubic-bezier(0.19, 1, 0.22, 1)",
+            pseudoElement: "::view-transition-old(root)",
+          },
+        );
+        break;
+
+      case "flip-x-in": {
+        const flipStyle = document.createElement("style");
+        flipStyle.textContent = `
+          ::view-transition-group(root) { perspective: 1000px; }
+          ::view-transition-old(root) { transform-origin: center; animation: flip-out 400ms forwards; }
+          ::view-transition-new(root) { transform-origin: center; animation: flip-in 400ms forwards; }
+          @keyframes flip-out { from { transform: rotateY(0deg); opacity: 1; } to { transform: rotateY(-90deg); opacity: 0; } }
+          @keyframes flip-in { from { transform: rotateY(90deg); opacity: 0; } to { transform: rotateY(0deg); opacity: 1; } }
+        `;
+        document.head.appendChild(flipStyle);
+        break;
+      }
+
+      case "split-vertical":
+        document.documentElement.animate([{ opacity: 0 }, { opacity: 1 }], {
+          duration: duration * 0.75,
+          easing: "ease-in",
+          pseudoElement: "::view-transition-new(root)",
+        });
+        document.documentElement.animate(
+          [
+            { clipPath: "inset(0 0 0 0)", transform: "none" },
+            { clipPath: "inset(0 40% 0 40%)", transform: "scale(1.2)" },
+            { clipPath: "inset(0 50% 0 50%)", transform: "scale(1)" },
+          ],
+          {
+            duration: duration * 1.5,
+            easing: "cubic-bezier(0.68, -0.55, 0.265, 1.55)",
+            pseudoElement: "::view-transition-old(root)",
+          },
+        );
+        break;
+
+      case "swipe-right":
+        document.documentElement.animate(
+          {
+            clipPath: [`inset(0 ${viewportWidth}px 0 0)`, `inset(0 0 0 0)`],
+          },
+          {
+            duration,
+            easing: "cubic-bezier(0.2, 0, 0, 1)",
+            pseudoElement: "::view-transition-new(root)",
+          },
+        );
+        break;
+
+      case "swipe-down":
+        document.documentElement.animate(
+          {
+            clipPath: [`inset(0 0 ${viewportHeight}px 0)`, `inset(0 0 0 0)`],
+          },
+          {
+            duration,
+            easing: "cubic-bezier(0.2, 0, 0, 1)",
+            pseudoElement: "::view-transition-new(root)",
+          },
+        );
+        break;
+
+      case "wave-ripple":
+        document.documentElement.animate(
+          {
+            clipPath: [
+              `circle(0% at 50% 50%)`,
+              `circle(${maxRadius}px at 50% 50%)`,
+            ],
+          },
+          {
+            duration: duration * 1.5,
+            easing: "cubic-bezier(0.68, -0.55, 0.265, 1.55)",
+            pseudoElement: "::view-transition-new(root)",
+          },
+        );
+        break;
+
+      case "none":
+      default:
+        break;
+    }
+  }, [isDark, duration, animationType, applyThemeUpdate]);
+
+  return (
+    <button
+      ref={buttonRef}
+      type="button"
+      onClick={() => void handleToggle()}
+      aria-label={isDark ? "Beralih ke Mode Terang" : "Beralih ke Mode Gelap"}
+      title={isDark ? "Mode Terang" : "Mode Gelap"}
+      className={cn(
+        "flex cursor-pointer items-center justify-center rounded-full transition",
+        className,
+      )}
+      {...props}
+    >
+      {isDark ? (
+        <Sun className={cn(iconClassName, "text-[#d8f664]")} />
+      ) : (
+        <Moon className={iconClassName} />
+      )}
+    </button>
+  );
+};

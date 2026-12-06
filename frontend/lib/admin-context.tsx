@@ -55,6 +55,7 @@ interface AdminContextValue {
   authReady: boolean;
   isDark: boolean;
   toggleTheme: () => void;
+  setDarkTheme: (next: boolean) => void;
   badges: QuickBadges;
   refreshBadges: () => Promise<void>;
   login: (
@@ -153,11 +154,28 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const setDarkTheme = useCallback((next: boolean) => {
+    setIsDark(next);
+    if (typeof document !== "undefined") {
+      document.documentElement.classList.toggle("dark", next);
+    }
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, next ? "dark" : "light");
+      window.localStorage.setItem("theme", next ? "dark" : "light");
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
   const toggleTheme = useCallback(() => {
     setIsDark((prev) => {
       const next = !prev;
+      if (typeof document !== "undefined") {
+        document.documentElement.classList.toggle("dark", next);
+      }
       try {
         window.localStorage.setItem(THEME_STORAGE_KEY, next ? "dark" : "light");
+        window.localStorage.setItem("theme", next ? "dark" : "light");
       } catch {
         // ignore storage errors
       }
@@ -299,9 +317,12 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     let mounted = true;
     const bootstrap = async () => {
       try {
-        const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
+        const savedTheme =
+          window.localStorage.getItem(THEME_STORAGE_KEY) ||
+          window.localStorage.getItem("theme");
         if (savedTheme === "dark" && mounted) {
           setIsDark(true);
+          document.documentElement.classList.add("dark");
         }
       } catch {
         // ignore
@@ -439,6 +460,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       authReady,
       isDark,
       toggleTheme,
+      setDarkTheme,
       badges,
       refreshBadges,
       login,
@@ -458,6 +480,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       authReady,
       isDark,
       toggleTheme,
+      setDarkTheme,
       badges,
       refreshBadges,
       login,

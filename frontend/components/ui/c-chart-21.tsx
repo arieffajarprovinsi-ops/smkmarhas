@@ -73,7 +73,7 @@ export function Pattern({
         <CardTitle className="font-[family-name:var(--font-bricolage)] text-base font-bold">
           {readinessPct}% Modul Siap Tayang
         </CardTitle>
-        <CardDescription className="text-xs text-[#42574d]">
+        <CardDescription className="text-xs text-[#42574d] dark:text-slate-400">
           Distribusi {totalEntities.toLocaleString("id-ID")} entitas sekolah aktif &amp; antrean
         </CardDescription>
       </CardHeader>

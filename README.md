@@ -47,6 +47,7 @@ Repositori monorepo resmi platform digital **SMK Marhas Margahayu** (Kabupaten B
 | :--- | :--- | :--- |
 | **Root Monorepo** | Gambaran sistem, panduan operasional seluruh divisi sekolah, RBAC, instalasi cepat, skrip root, dan ringkasan deploy. | [`README.md`](./README.md) |
 | **Dokumentasi Teknis & Coding** | Peta *"kalau mau ubah X edit file mana"*, resep coding Prisma/NestJS/Next.js, standar UI Admin, dan playbook darurat server. | [`TECHNICAL_DOCUMENTATION.md`](./TECHNICAL_DOCUMENTATION.md) |
+| **Memori AI & Katalog Skema OpenAPI** | Konteks lengkap seluruh proyek agar AI tidak lupa, aturan wajib `AGENTS.md`, dan skema OpenAPI 3.1 / Swagger seluruh fitur & API. | [`docs/`](./docs/README.md) & [`AGENTS.md`](./AGENTS.md) |
 | **Frontend Web & Admin** | Next.js `16.4.6` App Router, daftar seluruh route publik & `/admin/*`, arsitektur state/API, komponen UI/chart/portal dropdown, env vars, dan build. | [`frontend/README.md`](./frontend/README.md) |
 | **Backend API & MySQL** | NestJS `11`, guard/filter/interceptor, Argon2id + cookie sesi, 21 model Prisma + 13 enum + 7 migrasi, validasi DTO, upload WebP, dan semua endpoint. | [`backend/README.md`](./backend/README.md) |
 | **Deploy Railway** | Panduan langkah demi langkah deploy 2 service (`backend` + `frontend`) + MySQL + Railway Volume `/app/storage/uploads`. | [`RAILWAY_DEPLOYMENT.md`](./RAILWAY_DEPLOYMENT.md) |

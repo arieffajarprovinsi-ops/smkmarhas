@@ -723,19 +723,33 @@ export default function AdminOverviewPage() {
         </section>
 
         {/* Right: Statistik Kesiapan Modul Sekolah (Integrated Shadcn + Recharts c-chart-21) */}
-        <section className="flex flex-col justify-between rounded-[32px] bg-[#e8f89c] p-6 text-[#111315] shadow-[0_10px_28px_rgba(180,210,70,0.14)] sm:p-7 lg:col-span-5">
+        <section
+          className={`flex flex-col justify-between rounded-[32px] p-6 sm:p-7 lg:col-span-5 ${
+            isDark
+              ? "border border-white/[0.08] bg-[#16191f] text-white"
+              : "bg-[#e8f89c] text-[#111315] shadow-[0_10px_28px_rgba(180,210,70,0.14)]"
+          }`}
+        >
           <div>
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3.5">
                 <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#111315] text-white shadow-sm">
                   <TrendingUp className="h-5 w-5 text-[#d8f664]" />
-                  <span className="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-[#d8f664] ring-2 ring-[#e8f89c]" />
+                  <span
+                    className={`absolute -top-1 -right-1 h-3 w-3 rounded-full bg-[#d8f664] ring-2 ${
+                      isDark ? "ring-[#16191f]" : "ring-[#e8f89c]"
+                    }`}
+                  />
                 </div>
                 <div>
                   <h2 className="font-[family-name:var(--font-bricolage)] text-base leading-tight font-bold">
                     Statistik kesiapan modul sekolah
                   </h2>
-                  <p className="mt-0.5 text-[11px] font-medium text-[#42574d]">
+                  <p
+                    className={`mt-0.5 text-[11px] font-medium ${
+                      isDark ? "text-slate-400" : "text-[#42574d]"
+                    }`}
+                  >
                     Data real-time dari basis data portal
                   </p>
                 </div>
@@ -745,7 +759,13 @@ export default function AdminOverviewPage() {
               </span>
             </div>
 
-            <div className="mt-3 rounded-[24px] bg-white/80 p-4 shadow-2xs">
+            <div
+              className={`mt-3 rounded-[24px] p-4 shadow-2xs ${
+                isDark
+                  ? "border border-white/[0.06] bg-[#111318]"
+                  : "bg-white/80"
+              }`}
+            >
               {showInitialSkeleton ? (
                 <div className="flex flex-col items-center gap-3 py-4">
                   <Skeleton className="h-4 w-40 rounded-full bg-[#111315]/10" />
@@ -772,10 +792,18 @@ export default function AdminOverviewPage() {
 
           <Link
             href="/admin/profil-sekolah"
-            className="group mt-4 flex items-center justify-between pt-2 text-xs font-bold text-[#111315]"
+            className={`group mt-4 flex items-center justify-between pt-2 text-xs font-bold ${
+              isDark ? "text-slate-200 hover:text-[#d8f664]" : "text-[#111315]"
+            }`}
           >
             <span>Lihat rincian kelengkapan modul</span>
-            <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[#111315]/30 transition group-hover:bg-[#111315] group-hover:text-white">
+            <span
+              className={`flex h-7 w-7 items-center justify-center rounded-full border transition ${
+                isDark
+                  ? "border-white/20 group-hover:border-[#d8f664] group-hover:bg-[#d8f664] group-hover:text-[#111315]"
+                  : "border-[#111315]/30 group-hover:bg-[#111315] group-hover:text-white"
+              }`}
+            >
               <ArrowRight className="h-3.5 w-3.5" />
             </span>
           </Link>

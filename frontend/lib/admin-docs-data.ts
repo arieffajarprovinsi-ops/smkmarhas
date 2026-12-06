@@ -10,11 +10,38 @@ export interface DocTableBlock {
   rows: string[][];
 }
 
+export interface DocParamField {
+  name: string;
+  in: "path" | "query" | "header" | "cookie";
+  type: string;
+  required?: boolean;
+  description: string;
+}
+
+export interface DocSchemaField {
+  name: string;
+  type: string;
+  required?: boolean;
+  constraints?: string;
+  description: string;
+}
+
+export interface DocEndpointSchema {
+  contentType?: string;
+  requestSchemaName?: string;
+  parameters?: DocParamField[];
+  requestFields?: DocSchemaField[];
+  responseStatus?: number;
+  responseSchemaName?: string;
+  responseFields?: DocSchemaField[];
+}
+
 export interface DocEndpointRow {
   method: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
   path: string;
   auth: string;
   description: string;
+  schema?: DocEndpointSchema;
 }
 
 export interface DocCodeBlock {
@@ -58,6 +85,17 @@ export interface DocPageItem {
     | "wrench";
   intro: string;
   sections: DocSection[];
+  isUploadedDoc?: boolean;
+  uploadedMeta?: {
+    dbId: string;
+    originalName: string;
+    sizeBytes: number;
+    fileUrl?: string | null;
+    updatedAt: string;
+    uploadedByName?: string;
+    rawMarkdown: string;
+    openapiSpec?: Record<string, unknown> | null;
+  };
 }
 
 export const DOC_TABS: Array<{ id: DocTabId; label: string }> = [
@@ -122,12 +160,13 @@ export const DOC_PAGES: DocPageItem[] = [
       },
       {
         id: "pintasan-navigasi",
-        title: "Pintasan Keyboard",
+        title: "Pintasan Keyboard & Unggah .md",
         table: {
-          headers: ["Pintasan", "Konteks", "Fungsi"],
+          headers: ["Pintasan / Fitur", "Konteks", "Fungsi"],
           rows: [
             ["Ctrl + K / Cmd + K", "Seluruh halaman /admin", "Membuka Command Palette perpindahan modul cepat."],
             ["/", "Halaman Panduan & API", "Memfokuskan kolom pencarian dokumentasi secara instan."],
+            ["Tombol + Unggah .md", "Header Panduan & API", "Mengunggah file dokumentasi .md atau skema .json langsung ke server & database."],
             ["Esc", "Modal & Konfirmasi", "Menutup jendela dialog atau membatalkan konfirmasi dengan aman."],
           ],
         },
@@ -225,7 +264,7 @@ export const DOC_PAGES: DocPageItem[] = [
           headers: ["Kolom", "Aturan Nilai", "Efek pada Halaman Publik"],
           rows: [
             ["isLeadership", "true / false", "Menampilkan staf pada struktur bagan kepemimpinan utama."],
-            ["orgTier", "1 sampai 5", "1 = Kepala Sekolah, 2 = Wakasek/Ka.TU, 3+ = Kaprog & Koordinator."],
+            ["orgTier", "1 sampai 4", "1 = Kepala Sekolah, 2 = Wakasek/Ka.TU, 3-4 = Kaprog & Koordinator."],
             ["reportsToId", "ID Guru Atasan", "Menggambar garis relasi vertikal ke atasan langsung di ManagementOrgTree."],
           ],
         },
@@ -307,50 +346,150 @@ export const DOC_PAGES: DocPageItem[] = [
   },
 
   // =========================================================================
-  // TAB 2: API REFERENCE (OPENAI / STRIPE STYLE WITH TABBED EXAMPLES)
+  // TAB 2: API REFERENCE (DENGAN OPENAPI / SWAGGER SCHEMA INSPECTOR LENGKAP)
   // =========================================================================
   {
-    id: "api-auth-overview",
+    id: "api-openapi-overview",
     tab: "api",
-    group: "Core Concepts",
-    eyebrow: "Core Concepts",
-    title: "Authentication & Sessions",
+    group: "OpenAPI 3.1 & Auth",
+    eyebrow: "OpenAPI 3.1 Specification",
+    title: "OpenAPI 3.1, Auth & Sessions",
     subtitle:
-      "Skema autentikasi Bearer JWT (20 menit), rotasi cookie HttpOnly marhas_rt (7 hari), dan proteksi brute-force.",
+      "Spesifikasi mesin OpenAPI 3.1.0 (/api/v1/docs/openapi.json), skema autentikasi JWT Bearer, dan cookie marhas_rt.",
     iconName: "lock",
     intro:
-      "Semua endpoint menggunakan base path /api/v1. Endpoint privat memerlukan header Authorization: Bearer <accessToken>, sementara pembaruan token ditangani otomatis melalui cookie HttpOnly marhas_rt.",
+      "Setiap fitur dan endpoint memiliki skema tervalidasi (DTO + Prisma). Klik tombol 'Skema' pada baris endpoint mana pun di bawah untuk membuka rincian parameter, tipe data request body, batas validasi, dan skema respons ala Swagger.",
     sections: [
       {
-        id: "auth-flow-example",
-        title: "Login, Bearer Request & Token Refresh",
-        paragraphs: [
-          "Password dan hash refresh token disimpan menggunakan Argon2id (memoryCost: 19456, timeCost: 2, parallelism: 1). Lima kali gagal login berturut-turut mengunci akun selama 15 menit.",
+        id: "spec-and-health-endpoints",
+        title: "OpenAPI Spec & Healthcheck",
+        endpoints: [
+          {
+            method: "GET",
+            path: "/api/v1/docs/openapi.json",
+            auth: "Public · OpenAPI 3.1.0",
+            description: "Dokumen JSON OpenAPI 3.1.0 murni untuk diimpor ke Swagger UI, Postman, Insomnia, atau Bruno.",
+            schema: {
+              responseStatus: 200,
+              responseSchemaName: "OpenAPIObject (3.1.0)",
+              responseFields: [
+                { name: "openapi", type: "string", description: "Versi spesifikasi ('3.1.0')." },
+                { name: "info", type: "object", description: "Metadata judul, versi, dan kontak API." },
+                { name: "components.schemas", type: "Record<string, Schema>", description: "Seluruh skema DTO, envelope error, dan model entitas." },
+                { name: "paths", type: "Record<string, PathItem>", description: "Definisi lengkap seluruh endpoint publik dan admin." },
+              ],
+            },
+          },
+          {
+            method: "GET",
+            path: "/api/v1/health",
+            auth: "Public",
+            description: "Mengecek koneksi MySQL (SELECT 1) dan mengembalikan uptime server.",
+            schema: {
+              responseStatus: 200,
+              responseSchemaName: "ApiEnvelope<HealthStatus>",
+              responseFields: [
+                { name: "data.status", type: "'healthy'", description: "Indikator kesehatan aplikasi." },
+                { name: "data.database", type: "'mysql-connected'", description: "Status kueri SELECT 1 ke MySQL 8.0." },
+                { name: "data.uptimeSeconds", type: "integer", description: "Durasi aktif proses Node.js dalam detik." },
+                { name: "data.service", type: "'smk-marhas-api'", description: "Identitas layanan API." },
+              ],
+            },
+          },
+        ],
+      },
+      {
+        id: "auth-endpoints-schemas",
+        title: "Authentication & Device Session Schemas",
+        endpoints: [
+          {
+            method: "POST",
+            path: "/api/v1/auth/login",
+            auth: "Public · 8 req/m",
+            description: "Autentikasi email & password Argon2id; mengembalikan accessToken (20m) dan Set-Cookie marhas_rt (7d).",
+            schema: {
+              contentType: "application/json",
+              requestSchemaName: "LoginDto",
+              requestFields: [
+                { name: "email", type: "string (email)", required: true, constraints: "maxLength: 191", description: "Alamat email operator terdaftar." },
+                { name: "password", type: "string", required: true, constraints: "minLength: 6, maxLength: 128", description: "Kata sandi akun (kunci otomatis 15m jika gagal 5x)." },
+              ],
+              responseStatus: 200,
+              responseSchemaName: "ApiEnvelope<LoginResponse>",
+              responseFields: [
+                { name: "data.accessToken", type: "string (JWT)", description: "Bearer token berumur 20 menit." },
+                { name: "data.user", type: "AdminUser", description: "{ id, email, fullName, role: AdminRole, avatarUrl }." },
+              ],
+            },
+          },
+          {
+            method: "POST",
+            path: "/api/v1/auth/refresh",
+            auth: "Cookie marhas_rt · 20 req/m",
+            description: "Memutar sesi refresh token menjadi pasangan token baru.",
+            schema: {
+              contentType: "application/json",
+              requestSchemaName: "RefreshTokenDto",
+              parameters: [
+                { name: "marhas_rt", in: "cookie", type: "string (HttpOnly)", required: false, description: "Cookie sesi refresh otomatis." },
+              ],
+              requestFields: [
+                { name: "refreshToken", type: "string", required: false, description: "Fallback opsional jika klien non-browser." },
+              ],
+              responseStatus: 200,
+              responseSchemaName: "ApiEnvelope<LoginResponse>",
+              responseFields: [
+                { name: "data.accessToken", type: "string (JWT)", description: "Access token baru." },
+                { name: "data.user", type: "AdminUser", description: "Profil operator terautentikasi." },
+              ],
+            },
+          },
+          {
+            method: "PATCH",
+            path: "/api/v1/auth/password",
+            auth: "Bearer JWT",
+            description: "Mengganti kata sandi akun yang sedang aktif.",
+            schema: {
+              contentType: "application/json",
+              requestSchemaName: "ChangePasswordDto",
+              requestFields: [
+                { name: "currentPassword", type: "string", required: true, constraints: "6..128 chars", description: "Kata sandi saat ini." },
+                { name: "newPassword", type: "string", required: true, constraints: "8..128 chars", description: "Kata sandi baru yang akan di-hash Argon2id." },
+              ],
+              responseStatus: 200,
+              responseSchemaName: "ApiEnvelope<{ updated: boolean }>",
+              responseFields: [
+                { name: "data.updated", type: "boolean", description: "Bernilai true setelah kata sandi tersimpan." },
+              ],
+            },
+          },
+          {
+            method: "GET",
+            path: "/api/v1/auth/sessions",
+            auth: "Bearer JWT",
+            description: "Daftar sesi perangkat aktif pada akun saat ini (DELETE tersedia di /auth/sessions/:id).",
+            schema: {
+              responseStatus: 200,
+              responseSchemaName: "ApiEnvelope<ActiveSession[]>",
+              responseFields: [
+                { name: "id", type: "string", description: "ID sesi perangkat." },
+                { name: "ipAddress", type: "string | null", description: "Alamat IP login." },
+                { name: "userAgent", type: "string | null", description: "Identitas browser/OS perangkat." },
+                { name: "isCurrent", type: "boolean", description: "Menandai perangkat yang sedang dipakai saat ini." },
+              ],
+            },
+          },
         ],
         codeBlocks: [
           {
             label: "cURL",
             language: "bash",
-            code: `# Login & terima cookie HttpOnly marhas_rt
-curl -i -X POST http://localhost:4000/api/v1/auth/login \\
+            code: `curl -i -X POST http://localhost:4000/api/v1/auth/login \\
   -H "Content-Type: application/json" \\
-  -d '{"email":"admin@smkmarhas.sch.id","password":"MarhasUnggul#2027!"}'
-
-# Request endpoint terproteksi dengan Access Token
-curl http://localhost:4000/api/v1/admin/dashboard/stats \\
-  -H "Authorization: Bearer <ACCESS_TOKEN>"`,
+  -d '{"email":"admin@smkmarhas.sch.id","password":"MarhasUnggul#2027!"}'`,
           },
           {
-            label: "TypeScript (Admin Client)",
-            language: "ts",
-            code: `// Di dalam komponen /admin/* gunakan helper adminRequest dari useAdmin()
-// Otomatis menyisipkan Bearer token & silent refresh saat 401
-const { adminRequest } = useAdmin();
-
-const stats = await adminRequest<DashboardStats>("/admin/dashboard/stats");`,
-          },
-          {
-            label: "200 Response",
+            label: "200 JSON",
             language: "json",
             code: `{
   "success": true,
@@ -369,74 +508,39 @@ const stats = await adminRequest<DashboardStats>("/admin/dashboard/stats");`,
           },
         ],
       },
-      {
-        id: "auth-endpoints",
-        title: "Auth Endpoints",
-        endpoints: [
-          {
-            method: "POST",
-            path: "/api/v1/auth/login",
-            auth: "Public · 8 req/m",
-            description: "Autentikasi email & password; mengembalikan accessToken dan menyetel cookie marhas_rt.",
-          },
-          {
-            method: "POST",
-            path: "/api/v1/auth/refresh",
-            auth: "Cookie marhas_rt · 20 req/m",
-            description: "Memutar sesi refresh token menjadi accessToken baru.",
-          },
-          {
-            method: "POST",
-            path: "/api/v1/auth/logout",
-            auth: "Public",
-            description: "Mencabut sesi saat ini di database dan menghapus cookie marhas_rt.",
-          },
-          {
-            method: "GET",
-            path: "/api/v1/auth/me",
-            auth: "Bearer JWT",
-            description: "Mengambil profil pengguna yang sedang terautentikasi.",
-          },
-          {
-            method: "PATCH",
-            path: "/api/v1/auth/password",
-            auth: "Bearer JWT",
-            description: "Mengganti password akun aktif (minimal 8, maksimal 128 karakter).",
-          },
-          {
-            method: "GET",
-            path: "/api/v1/auth/sessions",
-            auth: "Bearer JWT",
-            description: "Daftar perangkat yang memiliki sesi aktif pada akun saat ini.",
-          },
-          {
-            method: "DELETE",
-            path: "/api/v1/auth/sessions/:id",
-            auth: "Bearer JWT",
-            description: "Mencabut akses sesi perangkat tertentu dari jarak jauh.",
-          },
-        ],
-      },
     ],
   },
   {
     id: "api-error-format",
     tab: "api",
-    group: "Core Concepts",
-    eyebrow: "Core Concepts",
-    title: "Errors & Status Codes",
+    group: "OpenAPI 3.1 & Auth",
+    eyebrow: "Error Schema",
+    title: "Error Envelope & Status Codes",
     subtitle:
-      "Kontrak respons error dua lapis (AllExceptionsFilter): pesan ramah pengguna dan kode diagnostik ERR-XXXX.",
+      "Skema ApiErrorEnvelope (AllExceptionsFilter) untuk pesan ramah pengguna dan pelacakan teknis ERR-XXXX.",
     iconName: "shield",
     intro:
-      "Semua respons sukses dibungkus oleh ResponseInterceptor, sedangkan seluruh exception HTTP maupun Prisma dinormalisasi oleh AllExceptionsFilter.",
+      "Semua kegagalan HTTP maupun constraint database dinormalisasi ke dalam satu skema JSON yang konsisten.",
     sections: [
       {
-        id: "error-envelope-schema",
-        title: "Error Object & Client Handling",
+        id: "error-schema-table",
+        title: "Properti Skema ApiErrorEnvelope",
+        table: {
+          headers: ["Field", "Tipe", "Deskripsi"],
+          rows: [
+            ["success", "boolean (false)", "Penanda kegagalan operasi."],
+            ["statusCode", "integer", "Kode HTTP standar (400, 401, 403, 404, 409, 413, 429, 500)."],
+            ["errorCode", "enum string", "VALIDATION_ERROR | UNIQUE_CONSTRAINT | FOREIGN_KEY_CONSTRAINT | RECORD_NOT_FOUND | VALUE_TOO_LONG | PAYLOAD_TOO_LARGE | RATE_LIMIT_EXCEEDED | AUTH_UNAUTHORIZED | AUTH_FORBIDDEN | INTERNAL_SERVER_ERROR."],
+            ["requestId", "string", "ID unik pelacakan log server berformat ERR-XXXXXXXX."],
+            ["userMessage", "string", "Kalimat Bahasa Indonesia jelas untuk pengguna depan."],
+            ["technicalMessage", "string", "Keterangan teknis bagi admin/developer backend."],
+            ["errors", "string[]?", "Daftar pesan validasi per kolom jika statusCode 400."],
+            ["details", "object?", "Metadata target constraint atau raw validation array."],
+          ],
+        },
         codeBlocks: [
           {
-            label: "Error JSON",
+            label: "ApiErrorEnvelope Example",
             language: "json",
             code: `{
   "success": false,
@@ -447,229 +551,440 @@ const stats = await adminRequest<DashboardStats>("/admin/dashboard/stats");`,
   "userMessage": "Judul minimal terdiri dari 3 karakter.",
   "technicalMessage": "Validation failed (1 field error)",
   "errors": ["Judul minimal terdiri dari 3 karakter."],
-  "details": {
-    "validationErrors": ["title must be longer than or equal to 3 characters"]
-  },
   "path": "/api/v1/admin/announcements",
   "timestamp": "2026-12-06T10:20:00.000Z"
 }`,
           },
-          {
-            label: "TypeScript Handler",
-            language: "ts",
-            code: `import { extractErrorDisplay } from "@/lib/api";
-
-try {
-  await adminRequest("/admin/announcements", { method: "POST", body });
-} catch (err) {
-  // userMessage -> Bahasa Indonesia jelas untuk staf sekolah
-  // technicalDetail -> "VALIDATION_ERROR | HTTP 400 | ERR-8A2F19C0 | ..."
-  const { userMessage, technicalDetail } = extractErrorDisplay(err);
-  showToast(userMessage, "error", technicalDetail);
-}`,
-          },
         ],
-      },
-      {
-        id: "error-codes-reference",
-        title: "Daftar errorCode Standar",
-        table: {
-          headers: ["errorCode", "HTTP", "Penyebab Teknis"],
-          rows: [
-            ["VALIDATION_ERROR", "400", "DTO gagal validasi class-validator atau terdapat field asing (forbidNonWhitelisted)."],
-            ["AUTH_UNAUTHORIZED", "401", "Token Bearer kedaluwarsa/kosong atau refresh cookie tidak valid."],
-            ["AUTH_FORBIDDEN", "403", "Role pengguna tidak diizinkan oleh @Roles(...) pada controller."],
-            ["RESOURCE_NOT_FOUND / RECORD_NOT_FOUND", "404", "Route tidak ada atau baris Prisma P2025 tidak ditemukan."],
-            ["UNIQUE_CONSTRAINT", "409", "Konflik data unik Prisma P2002 (slug, email, atau kode jurusan kembar)."],
-            ["FOREIGN_KEY_CONSTRAINT", "400", "Pelanggaran relasi Prisma P2003 (ID referensi tidak valid)."],
-            ["VALUE_TOO_LONG", "400", "Teks melampaui panjang kolom VarChar MySQL (Prisma P2000)."],
-            ["PAYLOAD_TOO_LARGE", "413", "Ukuran berkas upload melewati batas Multer (10 MB)."],
-            ["RATE_LIMIT_EXCEEDED", "429", "Melampaui batas kuota request per menit ThrottlerGuard."],
-            ["INTERNAL_SERVER_ERROR", "500", "Exception tak terduga; lacak stack trace di log server memakai requestId."],
-          ],
-        },
       },
     ],
   },
   {
     id: "api-public-endpoints",
     tab: "api",
-    group: "Endpoints",
-    eyebrow: "Endpoints",
-    title: "Public Endpoints",
+    group: "Domain Endpoints",
+    eyebrow: "Public Portal Schemas",
+    title: "Public Portal, BKK Apply & Contact",
     subtitle:
-      "Endpoint terbuka (@Public) untuk SSR halaman publik, pencarian global, analitik harian, dan pelamar BKK.",
+      "Skema parameter query, request body, dan respons untuk seluruh fitur publik website sekolah.",
     iconName: "globe",
     intro:
-      "Seluruh endpoint publik bebas token JWT. Form publik (lamaran BKK dan kontak) dilindungi rate limiter ketat serta field honeypot anti-bot `website`.",
+      "Endpoint publik berjalan tanpa JWT dan menggunakan ValidationPipe ketat serta proteksi honeypot `website` pada form pengiriman data.",
     sections: [
       {
-        id: "public-core-endpoints",
-        title: "Health, Home, Search & Analytics",
+        id: "public-home-search-analytics",
+        title: "Home, Search & Analytics Schemas",
         endpoints: [
-          {
-            method: "GET",
-            path: "/api/v1/health",
-            auth: "Public",
-            description: "Mengecek koneksi MySQL (SELECT 1) dan mengembalikan uptime layanan.",
-          },
           {
             method: "GET",
             path: "/api/v1/public/home",
             auth: "Public · Cache 60s",
-            description: "Payload gabungan beranda (settings, jurusan, pengumuman, prestasi, berita, sarana, mitra, FAQ).",
-          },
-          {
-            method: "GET",
-            path: "/api/v1/public/settings",
-            auth: "Public",
-            description: " Seluruh konfigurasi publik sekolah (general_info, contact_info, spmb_config, hero_stats).",
-          },
-          {
-            method: "GET",
-            path: "/api/v1/public/sitemap-data",
-            auth: "Public",
-            description: "Daftar slug konten aktif untuk generator sitemap.xml Next.js.",
+            description: "Agregat lengkap halaman utama sekolah (di-cache 60 detik di memori).",
+            schema: {
+              responseStatus: 200,
+              responseSchemaName: "ApiEnvelope<PublicHomePayload>",
+              responseFields: [
+                { name: "settings", type: "Record<string, object>", description: "general_info, contact_info, spmb_config, hero_stats." },
+                { name: "programs", type: "Program[]", description: "Daftar jurusan aktif (PPLG & Teknik Mesin)." },
+                { name: "announcements", type: "Announcement[]", description: "Pengumuman terbaru yang belum kedaluwarsa." },
+                { name: "achievements", type: "Achievement[]", description: "Prestasi unggulan siswa." },
+                { name: "news", type: "NewsArticle[]", description: "Artikel berita terbaru." },
+                { name: "facilities / partners / testimonials / faqs", type: "Array", description: "Koleksi komponen beranda." },
+              ],
+            },
           },
           {
             method: "GET",
             path: "/api/v1/public/search",
             auth: "Public · 30 req/m",
-            description: "Pencarian global lintas modul dengan parameter ?q=<kata_kunci>.",
+            description: "Pencarian global lintas berita, pengumuman, prestasi, program, lowongan BKK, dan guru.",
+            schema: {
+              parameters: [
+                { name: "q", in: "query", type: "string", required: true, description: "Kata kunci pencarian." },
+              ],
+              responseStatus: 200,
+              responseSchemaName: "ApiEnvelope<GlobalSearchResult>",
+              responseFields: [
+                { name: "news / announcements / achievements / jobs / teachers", type: "Array", description: "Hasil kecocokan per kategori modul." },
+              ],
+            },
           },
           {
             method: "POST",
             path: "/api/v1/public/analytics/hit",
             auth: "Public · 45 req/m",
-            description: "Mencatat metrik harian: page_views, news_reads, bkk_views, atau spmb_clicks.",
+            description: "Menambah counter metrik harian di tabel analytics_events_daily.",
+            schema: {
+              contentType: "application/json",
+              requestSchemaName: "RecordAnalyticsHitDto",
+              requestFields: [
+                { name: "metricKey", type: "'page_views' | 'news_reads' | 'bkk_views' | 'spmb_clicks'", required: true, description: "Jenis metrik kunjungan yang dicatat." },
+              ],
+              responseStatus: 201,
+              responseSchemaName: "ApiEnvelope<{ recorded: boolean }>",
+              responseFields: [
+                { name: "recorded", type: "boolean", description: "Status pencatatan metrik." },
+              ],
+            },
           },
         ],
       },
       {
-        id: "public-content-bkk-endpoints",
-        title: "Content Catalog, BKK Apply & Contact",
+        id: "public-bkk-and-inquiries",
+        title: "BKK Application, Tracking & Contact Schemas",
         endpoints: [
-          {
-            method: "GET",
-            path: "/api/v1/public/announcements",
-            auth: "Public",
-            description: "Daftar pengumuman PUBLISHED aktif (?category=&limit=). Detail tersedia di /:slugOrId.",
-          },
-          {
-            method: "GET",
-            path: "/api/v1/public/news",
-            auth: "Public",
-            description: "Daftar berita PUBLISHED (?category=&limit=). Detail /:slugOrId otomatis menaikkan viewsCount.",
-          },
-          {
-            method: "GET",
-            path: "/api/v1/public/achievements",
-            auth: "Public",
-            description: "Daftar prestasi siswa (?level=&year=&programCode=&limit=). Detail tersedia di /:slugOrId.",
-          },
-          {
-            method: "GET",
-            path: "/api/v1/public/programs",
-            auth: "Public",
-            description: "Daftar program keahlian beserta karya siswa. Detail tersedia di /:slug.",
-          },
-          {
-            method: "GET",
-            path: "/api/v1/public/bkk-jobs",
-            auth: "Public",
-            description: "Daftar lowongan kerja BKK (?major=&jobType=&status=&q=). Detail tersedia di /:slugOrId.",
-          },
           {
             method: "POST",
             path: "/api/v1/public/bkk-jobs/:slugOrId/apply",
             auth: "Public · 6 req/m",
-            description: "Kirim lamaran kerja (multipart/form-data, CV PDF maks 3 MB) dan terima trackingCode.",
+            description: "Mengirim lamaran kerja BKK beserta unggahan CV PDF (maks 3 MB).",
+            schema: {
+              contentType: "multipart/form-data",
+              requestSchemaName: "CreateBkkApplicationDto",
+              parameters: [
+                { name: "slugOrId", in: "path", type: "string", required: true, description: "Slug atau ID lowongan BKK yang dilamar." },
+              ],
+              requestFields: [
+                { name: "applicantName", type: "string", required: true, constraints: "2..160 chars", description: "Nama lengkap pelamar." },
+                { name: "whatsapp", type: "string", required: true, constraints: "8..40 chars", description: "Nomor WhatsApp aktif kandidat." },
+                { name: "major", type: "string", required: true, constraints: "2..80 chars", description: "Asal jurusan / keahlian." },
+                { name: "email", type: "string (email)", required: false, constraints: "max 191 chars", description: "Email pelamar." },
+                { name: "batchClass", type: "string", required: false, constraints: "max 80 chars", description: "Tahun angkatan lulus." },
+                { name: "portfolioUrl", type: "string", required: false, constraints: "max 500 chars", description: "Tautan portofolio kandidat." },
+                { name: "coverNote", type: "string", required: false, constraints: "max 2000 chars", description: "Ringkasan pengantar lamaran." },
+                { name: "cv", type: "binary (PDF)", required: false, constraints: "max 3 MB, magic %PDF-", description: "Berkas CV dalam format PDF asli." },
+                { name: "website", type: "string", required: false, constraints: "wajib kosong", description: "Field honeypot anti-spam bot." },
+              ],
+              responseStatus: 201,
+              responseSchemaName: "ApiEnvelope<{ trackingCode: string, status: 'NEW' }>",
+              responseFields: [
+                { name: "trackingCode", type: "string", description: "Kode unik pelacakan status lamaran (mis. BKK-2026-XXXX)." },
+                { name: "status", type: "'NEW'", description: "Status awal lamaran." },
+              ],
+            },
           },
           {
             method: "GET",
             path: "/api/v1/public/bkk-applications/track",
             auth: "Public · 15 req/m",
-            description: "Lacak status lamaran menggunakan ?code=<trackingCode>&whatsapp=<nomor>.",
-          },
-          {
-            method: "GET",
-            path: "/api/v1/public/teachers",
-            auth: "Public",
-            description: "Direktori guru & staf aktif beserta relasi struktur organisasi. Detail di /:slugOrId.",
-          },
-          {
-            method: "GET",
-            path: "/api/v1/public/facilities",
-            auth: "Public",
-            description: "Daftar fasilitas sekolah (?campus=KAMPUS_1|KAMPUS_2). Juga tersedia /extracurriculars, /galleries, /testimonials, /partners, /faqs.",
+            description: "Melacak progres seleksi lamaran BKK menggunakan kode unik dan nomor WhatsApp.",
+            schema: {
+              parameters: [
+                { name: "code", in: "query", type: "string", required: true, description: "Kode trackingCode pelamar." },
+                { name: "whatsapp", in: "query", type: "string", required: false, description: "4 digit akhir / nomor WhatsApp verifikasi." },
+              ],
+              responseStatus: 200,
+              responseSchemaName: "ApiEnvelope<TrackedApplication>",
+              responseFields: [
+                { name: "trackingCode", type: "string", description: "Kode lamaran." },
+                { name: "status", type: "ApplicationStatus", description: "NEW | REVIEWING | INTERVIEW | ACCEPTED | REJECTED." },
+                { name: "job", type: "{ title, companyName }", description: "Informasi lowongan yang dilamar." },
+              ],
+            },
           },
           {
             method: "POST",
             path: "/api/v1/public/inquiries",
             auth: "Public · 6 req/m",
-            description: "Mengirim pesan dari formulir halaman /kontak.",
+            description: "Mengirim pesan pertanyaan dari halaman /kontak.",
+            schema: {
+              contentType: "application/json",
+              requestSchemaName: "CreatePublicInquiryDto",
+              requestFields: [
+                { name: "firstName", type: "string", required: true, constraints: "2..100 chars", description: "Nama depan pengirim." },
+                { name: "lastName", type: "string", required: false, constraints: "max 100 chars", description: "Nama belakang pengirim." },
+                { name: "email", type: "string (email)", required: true, constraints: "max 191 chars", description: "Email balasan." },
+                { name: "phone", type: "string", required: false, constraints: "max 50 chars", description: "Nomor telepon/WA." },
+                { name: "subject", type: "string", required: false, constraints: "max 200 chars", description: "Subjek pesan." },
+                { name: "message", type: "string", required: true, constraints: "8..3000 chars", description: "Isi pesan lengkap." },
+                { name: "website", type: "string", required: false, constraints: "honeypot", description: "Harus dibiarkan kosong." },
+              ],
+              responseStatus: 201,
+              responseSchemaName: "ApiEnvelope<{ id: string }>",
+              responseFields: [
+                { name: "id", type: "string", description: "ID pesan masuk tercatat." },
+              ],
+            },
           },
         ],
       },
     ],
   },
   {
-    id: "api-admin-crud",
+    id: "api-admin-crud-schemas",
     tab: "api",
-    group: "Endpoints",
-    eyebrow: "Endpoints",
-    title: "Admin CMS & Media API",
+    group: "Domain Endpoints",
+    eyebrow: "Admin CMS Schemas",
+    title: "Admin CMS Feature Schemas",
     subtitle:
-      "Endpoint manajemen konten, pipeline rekrutmen BKK, Drive Pustaka Media, pengaturan, dan audit log.",
+      "Skema DTO lengkap untuk Pengumuman, Berita, Prestasi, Jurusan, BKK, Guru, Sarana, Mitra, dan Pengaturan.",
     iconName: "code",
     intro:
-      "Setiap endpoint mutasi (POST, PATCH, PUT, DELETE) di bawah /api/v1/admin menjalankan invalidasi cache publik secara instan dan menyimpan jejak audit.",
+      "Seluruh endpoint di bawah memerlukan Bearer JWT dan divalidasi oleh ValidationPipe (forbidNonWhitelisted: true). Klik 'Skema' pada tiap endpoint untuk melihat struktur field.",
     sections: [
       {
-        id: "admin-cms-endpoints",
-        title: "CMS, BKK & System Endpoints",
+        id: "schemas-publications-bkk",
+        title: "Publications, Programs & BKK Schemas",
         endpoints: [
-          {
-            method: "GET",
-            path: "/api/v1/admin/dashboard/stats",
-            auth: "All Roles",
-            description: "Mengambil kpis, moduleReadiness (4 segmen chart), dailyAnalytics, dan aktivitas terbaru.",
-          },
           {
             method: "POST",
             path: "/api/v1/admin/announcements",
-            auth: "All Roles",
-            description: "CRUD di /admin/announcements & /:id (DELETE: Super/Humas/SPMB).",
+            auth: "All Admin Roles",
+            description: "Membuat pengumuman baru (GET / PATCH / DELETE tersedia pada /admin/announcements/:id).",
+            schema: {
+              contentType: "application/json",
+              requestSchemaName: "UpsertAnnouncementDto",
+              requestFields: [
+                { name: "title", type: "string", required: true, constraints: "3..255 chars", description: "Judul pengumuman." },
+                { name: "summary", type: "string", required: true, constraints: "min 5 chars", description: "Ringkasan singkat kartu." },
+                { name: "content", type: "string (HTML)", required: true, constraints: "min 5 chars", description: "Isi lengkap (disanitasi sanitizeRichHtml)." },
+                { name: "category", type: "AnnouncementCategory", required: false, constraints: "SPMB|AKADEMIK|BKK|PRESTASI|UMUM", description: "Kategori pengumuman." },
+                { name: "priority", type: "AnnouncementPriority", required: false, constraints: "NORMAL|IMPORTANT|URGENT", description: "Tingkat prioritas." },
+                { name: "isPinned", type: "boolean", required: false, description: "Sematkan di urutan teratas." },
+                { name: "imageUrl", type: "string", required: false, constraints: "max 500 chars", description: "URL poster/gambar pengumuman." },
+                { name: "attachmentUrl", type: "string", required: false, constraints: "max 500 chars", description: "URL lampiran PDF surat edaran." },
+                { name: "attachmentLabel", type: "string", required: false, constraints: "max 150 chars", description: "Teks tombol unduh lampiran." },
+                { name: "status", type: "PublishStatus", required: false, constraints: "DRAFT|PUBLISHED|ARCHIVED", description: "Status tayang." },
+                { name: "expiresAt", type: "string (ISO Date)", required: false, description: "Tanggal kedaluwarsa otomatis." },
+              ],
+              responseStatus: 201,
+              responseSchemaName: "ApiEnvelope<Announcement>",
+              responseFields: [
+                { name: "id / slug", type: "string", description: "Identitas unik dan slug URL otomatis." },
+              ],
+            },
           },
           {
             method: "POST",
             path: "/api/v1/admin/news",
             auth: "SUPER_ADMIN, HUMAS_EDITOR",
-            description: "CRUD artikel berita di /admin/news & /:id. Juga berlaku sama untuk /admin/achievements.",
+            description: "Menerbitkan artikel berita baru (GET / PATCH / DELETE tersedia di /admin/news/:id).",
+            schema: {
+              contentType: "application/json",
+              requestSchemaName: "CreateNewsDto",
+              requestFields: [
+                { name: "title", type: "string", required: true, constraints: "4..255 chars", description: "Judul berita." },
+                { name: "excerpt", type: "string", required: true, constraints: "min 8 chars", description: "Kutipan pembuka berita." },
+                { name: "content", type: "string (HTML)", required: true, constraints: "min 15 chars", description: "Isi artikel rich-text." },
+                { name: "category", type: "string", required: true, constraints: "max 80 chars", description: "Kategori berita sekolah." },
+                { name: "imageUrl", type: "string", required: true, constraints: "max 500 chars", description: "URL gambar sampul utama." },
+                { name: "authorName / authorRole / readTime", type: "string", required: false, description: "Atribusi penulis & estimasi baca." },
+                { name: "isFeatured", type: "boolean", required: false, description: "Tampilkan di headline beranda." },
+                { name: "status", type: "PublishStatus", required: false, constraints: "DRAFT|PUBLISHED|ARCHIVED", description: "Status publikasi." },
+              ],
+            },
           },
           {
-            method: "PATCH",
-            path: "/api/v1/admin/programs/:id",
+            method: "POST",
+            path: "/api/v1/admin/achievements",
             auth: "SUPER_ADMIN, HUMAS_EDITOR",
-            description: "Memperbarui profil jurusan; CRUD karya siswa tersedia di /admin/program-projects.",
+            description: "Mencatat prestasi kejuaraan siswa beserta piagam PDF.",
+            schema: {
+              contentType: "application/json",
+              requestSchemaName: "CreateAchievementDto",
+              requestFields: [
+                { name: "title", type: "string", required: true, constraints: "3..255 chars", description: "Judul capaian prestasi." },
+                { name: "rankTitle", type: "string", required: true, constraints: "2..120 chars", description: "Peringkat juara (mis. Juara 1)." },
+                { name: "level", type: "AchievementLevel", required: false, constraints: "KABUPATEN|PROVINSI|NASIONAL|INTERNASIONAL", description: "Tingkat lomba." },
+                { name: "year", type: "integer", required: true, constraints: "2000..2100", description: "Tahun perolehan." },
+                { name: "competitionName / organizer / studentNames", type: "string", required: true, description: "Nama ajang, penyelenggara & daftar siswa." },
+                { name: "programId", type: "string", required: false, description: "Relasi ID Program Keahlian." },
+                { name: "description", type: "string", required: true, constraints: "min 5 chars", description: "Deskripsi prestasi." },
+                { name: "imageUrl / certificateUrl", type: "string", required: false, constraints: "max 500 chars", description: "Foto dokumentasi & file piagam PDF." },
+              ],
+            },
           },
           {
             method: "POST",
             path: "/api/v1/admin/bkk-jobs",
             auth: "SUPER_ADMIN, BKK_OFFICER",
-            description: "CRUD lowongan kerja; manajemen pelamar & CSV export di /admin/bkk-applications(/export).",
+            description: "Membuat lowongan kerja atau magang industri baru di BKK.",
+            schema: {
+              contentType: "application/json",
+              requestSchemaName: "CreateBkkJobDto",
+              requestFields: [
+                { name: "title", type: "string", required: true, constraints: "3..220 chars", description: "Posisi pekerjaan." },
+                { name: "companyName", type: "string", required: true, constraints: "2..180 chars", description: "Nama perusahaan mitra." },
+                { name: "major", type: "JobMajor", required: false, constraints: "SEMUA|PPLG|TEKNIK_MESIN", description: "Kualifikasi jurusan." },
+                { name: "jobType", type: "JobType", required: false, constraints: "FULL_TIME|MAGANG_PKL", description: "Jenis kontrak." },
+                { name: "location / salaryRange / quota / deadlineLabel", type: "string", required: true, description: "Informasi penempatan, gaji, kuota & batas akhir." },
+                { name: "summary", type: "string", required: true, constraints: "min 5 chars", description: "Deskripsi lowongan." },
+                { name: "skills / requirements / documents", type: "string[]", required: false, description: "Daftar keahlian, syarat & berkas." },
+                { name: "status", type: "JobStatus", required: false, constraints: "OPEN|CLOSED|DRAFT", description: "Status lowongan." },
+              ],
+            },
           },
+          {
+            method: "PATCH",
+            path: "/api/v1/admin/bkk-applications/:id",
+            auth: "SUPER_ADMIN, BKK_OFFICER",
+            description: "Memperbarui status seleksi pelamar BKK dan catatan internal wawancara.",
+            schema: {
+              contentType: "application/json",
+              requestSchemaName: "PatchBkkApplicationDto",
+              parameters: [
+                { name: "id", in: "path", type: "string", required: true, description: "ID lamaran BKK." },
+              ],
+              requestFields: [
+                { name: "status", type: "ApplicationStatus", required: false, constraints: "NEW|REVIEWING|INTERVIEW|ACCEPTED|REJECTED", description: "Status seleksi kandidat." },
+                { name: "adminNotes", type: "string", required: false, description: "Catatan internal koordinator BKK." },
+              ],
+            },
+          },
+        ],
+      },
+      {
+        id: "schemas-profile-system",
+        title: "School Profile, Settings & Users Schemas",
+        endpoints: [
           {
             method: "POST",
             path: "/api/v1/admin/teachers",
             auth: "SUPER_ADMIN, HUMAS_EDITOR",
-            description: "CRUD guru/staf, /facilities, /extracurriculars, dan /galleries.",
+            description: "Menambah data guru/staf sekaligus penempatan di Bagan Organisasi.",
+            schema: {
+              contentType: "application/json",
+              requestSchemaName: "CreateTeacherDto",
+              requestFields: [
+                { name: "fullName", type: "string", required: true, constraints: "2..160 chars", description: "Nama lengkap beserta gelar." },
+                { name: "roleTitle", type: "string", required: true, constraints: "max 160 chars", description: "Jabatan struktural / guru mapel." },
+                { name: "unit", type: "string", required: true, constraints: "max 120 chars", description: "Unit kerja / kelompok keahlian." },
+                { name: "isLeadership", type: "boolean", required: false, description: "Tampilkan pada bagan struktur pimpinan." },
+                { name: "orgTier", type: "integer", required: false, constraints: "1..4", description: "Tingkat hierarki bagan (1 = Kepsek)." },
+                { name: "reportsToId", type: "string", required: false, description: "ID atasan langsung pada tabel teachers_staff." },
+                { name: "nipNuptk / education / expertise / experience / bio / photoUrl", type: "string", required: false, description: "Biodata lengkap halaman profil." },
+              ],
+            },
           },
           {
             method: "PUT",
             path: "/api/v1/admin/settings/:key",
             auth: "SUPER_ADMIN, SPMB_PANITIA",
-            description: "Memperbarui JSON pengaturan sekolah. Manajemen operator khusus SUPER_ADMIN di /admin/users.",
+            description: "Memperbarui objek JSON pengaturan sekolah (spmb_config, general_info, contact_info, hero_stats).",
+            schema: {
+              contentType: "application/json",
+              requestSchemaName: "UpdateSettingDto",
+              parameters: [
+                { name: "key", in: "path", type: "string", required: true, description: "Kunci grup pengaturan (mis. spmb_config)." },
+              ],
+              requestFields: [
+                { name: "value", type: "Record<string, unknown>", required: true, description: "Objek JSON pasangan key-value pengaturan." },
+                { name: "description", type: "string", required: false, constraints: "max 255 chars", description: "Catatan fungsi grup pengaturan." },
+              ],
+            },
+          },
+          {
+            method: "POST",
+            path: "/api/v1/admin/users",
+            auth: "SUPER_ADMIN",
+            description: "Membuat akun operator admin baru.",
+            schema: {
+              contentType: "application/json",
+              requestSchemaName: "CreateAdminUserDto",
+              requestFields: [
+                { name: "email", type: "string (email)", required: true, constraints: "max 191 chars", description: "Email login operator." },
+                { name: "password", type: "string", required: true, constraints: "8..128 chars", description: "Password awal (di-hash Argon2id)." },
+                { name: "fullName", type: "string", required: true, constraints: "2..150 chars", description: "Nama lengkap operator." },
+                { name: "role", type: "AdminRole", required: true, constraints: "SUPER_ADMIN|HUMAS_EDITOR|BKK_OFFICER|SPMB_PANITIA", description: "Hak akses role." },
+                { name: "isActive", type: "boolean", required: false, description: "Status aktif akun." },
+              ],
+            },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "api-media-and-markdown-docs",
+    tab: "api",
+    group: "Media & Docs Upload",
+    eyebrow: "Drive & .md Upload API",
+    title: "Media Drive & Markdown (.md) Upload API",
+    subtitle:
+      "Skema upload biner gambar/PDF ke Pustaka Media serta upload file dokumentasi .md / skema OpenAPI ke portal.",
+    iconName: "harddrive",
+    intro:
+      "Backend mendukung dua pipeline unggahan terpisah: MediaController untuk aset gambar WebP/PDF, dan DocsController untuk unggahan dokumentasi teknis .md, .markdown, .txt, .json, dan .yaml.",
+    sections: [
+      {
+        id: "markdown-upload-endpoints",
+        title: "Markdown (.md) & OpenAPI Upload Endpoints",
+        endpoints: [
+          {
+            method: "POST",
+            path: "/api/v1/admin/docs/upload",
+            auth: "All Admin Roles",
+            description: "Mengunggah file .md, .markdown, .txt, .json, atau .yaml (maks 5 MB) ke database & /uploads/docs/.",
+            schema: {
+              contentType: "multipart/form-data",
+              requestSchemaName: "UploadDocMultipart",
+              requestFields: [
+                { name: "file", type: "binary (.md|.markdown|.txt|.json|.yaml)", required: true, constraints: "max 5 MB, UTF-8 murni", description: "Berkas dokumentasi atau spesifikasi JSON." },
+                { name: "title", type: "string", required: false, constraints: "max 220 chars", description: "Judul halaman (otomatis diambil dari # H1 jika kosong)." },
+                { name: "tab", type: "'guide' | 'api' | 'tech'", required: false, description: "Tab tujuan penempatan di /admin/panduan (default: 'api')." },
+                { name: "groupName", type: "string", required: false, constraints: "max 100 chars", description: "Nama grup di sidebar kiri (default: 'Dokumen .md')." },
+                { name: "summary", type: "string", required: false, constraints: "max 400 chars", description: "Subjudul ringkas halaman." },
+                { name: "openapiSpec", type: "string (JSON)", required: false, description: "String JSON skema OpenAPI opsional pendamping dokumen." },
+              ],
+              responseStatus: 201,
+              responseSchemaName: "ApiEnvelope<ApiDocDocument>",
+              responseFields: [
+                { name: "id / slug", type: "string", description: "ID dan slug dokumen." },
+                { name: "content", type: "string (Markdown)", description: "Isi Markdown ternormalisasi." },
+                { name: "fileUrl", type: "string", description: "URL statis berkas .md di /uploads/docs/YYYY/MM/..." },
+              ],
+            },
+          },
+          {
+            method: "POST",
+            path: "/api/v1/admin/docs/markdown",
+            auth: "All Admin Roles",
+            description: "Menyimpan dokumentasi Markdown & skema OpenAPI langsung dari payload JSON.",
+            schema: {
+              contentType: "application/json",
+              requestSchemaName: "CreateMarkdownDocDto",
+              requestFields: [
+                { name: "title", type: "string", required: true, constraints: "2..220 chars", description: "Judul dokumen." },
+                { name: "content", type: "string", required: true, constraints: "min 5 chars", description: "Teks lengkap Markdown." },
+                { name: "tab", type: "'guide' | 'api' | 'tech'", required: false, description: "Target tab navigasi." },
+                { name: "groupName", type: "string", required: false, constraints: "max 100 chars", description: "Kelompok sidebar." },
+                { name: "openapiSpec", type: "object", required: false, description: "Objek JSON skema OpenAPI opsional." },
+              ],
+            },
+          },
+          {
+            method: "GET",
+            path: "/api/v1/admin/docs",
+            auth: "All Admin Roles",
+            description: "Mengambil daftar seluruh dokumen .md yang telah diunggah (?tab=&q=). Unduh mentah tersedia di /admin/docs/:id/raw.",
+            schema: {
+              parameters: [
+                { name: "tab", in: "query", type: "'guide'|'api'|'tech'", required: false, description: "Filter berdasarkan tab." },
+                { name: "q", in: "query", type: "string", required: false, description: "Kata kunci pencarian." },
+              ],
+              responseStatus: 200,
+              responseSchemaName: "ApiEnvelope<ApiDocDocument[]>",
+              responseFields: [
+                { name: "data", type: "ApiDocDocument[]", description: "Koleksi dokumen beserta informasi pengunggah." },
+              ],
+            },
+          },
+          {
+            method: "DELETE",
+            path: "/api/v1/admin/docs/:id",
+            auth: "SUPER_ADMIN, HUMAS_EDITOR",
+            description: "Menghapus dokumen .md dari MySQL dan menghapus salinan fisiknya di disk.",
+          },
+        ],
+        codeBlocks: [
+          {
+            label: "Upload .md via cURL",
+            language: "bash",
+            code: `curl -X POST http://localhost:4000/api/v1/admin/docs/upload \\
+  -H "Authorization: Bearer <ACCESS_TOKEN>" \\
+  -F "file=@./docs/OPENAPI_SCHEMA_CATALOG.md" \\
+  -F "tab=api" \\
+  -F "groupName=Katalog Skema"`,
           },
         ],
       },
@@ -680,52 +995,28 @@ try {
           {
             method: "POST",
             path: "/api/v1/admin/media/upload",
-            auth: "All Roles",
-            description: "Upload multipart field 'file' + 'folder'. Validasi magic bytes + kompresi otomatis Sharp WebP <=1920px.",
+            auth: "All Admin Roles",
+            description: "Unggah foto JPG/PNG/WebP (maks 5 MB -> auto WebP <=1920px) atau PDF (maks 10 MB).",
+            schema: {
+              contentType: "multipart/form-data",
+              requestSchemaName: "MediaUploadMultipart",
+              requestFields: [
+                { name: "file", type: "binary (image/pdf)", required: true, constraints: "verified magic bytes", description: "Berkas gambar atau PDF asli." },
+                { name: "folder", type: "string", required: false, constraints: "a-z0-9-_", description: "Nama folder pengelompokan di Pustaka." },
+              ],
+              responseStatus: 201,
+              responseSchemaName: "ApiEnvelope<MediaAsset>",
+              responseFields: [
+                { name: "url / fullUrl", type: "string", description: "Path relatif /uploads/... dan URL absolut." },
+                { name: "width / height / sizeBytes", type: "integer", description: "Dimensi hasil optimasi Sharp dan ukuran byte." },
+              ],
+            },
           },
           {
             method: "GET",
             path: "/api/v1/admin/media/library",
-            auth: "All Roles",
-            description: "Query lengkap Pustaka Media (?q=&folder=&type=all|image|pdf&skip=0&take=30).",
-          },
-          {
-            method: "DELETE",
-            path: "/api/v1/admin/media/:id",
-            auth: "SUPER_ADMIN, HUMAS_EDITOR",
-            description: "Menghapus berkas fisik dari storage/uploads/ serta catatan MediaAsset.",
-          },
-        ],
-        codeBlocks: [
-          {
-            label: "Upload cURL",
-            language: "bash",
-            code: `curl -X POST http://localhost:4000/api/v1/admin/media/upload \\
-  -H "Authorization: Bearer <ACCESS_TOKEN>" \\
-  -F "file=@./kegiatan-sekolah.jpg" \\
-  -F "folder=news"`,
-          },
-          {
-            label: "Library Response",
-            language: "json",
-            code: `{
-  "items": [
-    {
-      "id": "cm4media01",
-      "filename": "9a1f02b4-7c1e.webp",
-      "originalName": "kegiatan-sekolah.jpg",
-      "mimeType": "image/webp",
-      "sizeBytes": 148200,
-      "width": 1920,
-      "height": 1080,
-      "url": "/uploads/2026/12/9a1f02b4-7c1e.webp",
-      "folder": "news"
-    }
-  ],
-  "total": 34,
-  "hasMore": true,
-  "summary": { "totalFiles": 34, "totalBytes": 8421090, "folders": ["bkk", "general", "news"] }
-}`,
+            auth: "All Admin Roles",
+            description: "Paginasi & pencarian aset Pustaka Media (?q=&folder=&type=all|image|pdf&skip=0&take=30).",
           },
         ],
       },
@@ -733,7 +1024,7 @@ try {
   },
 
   // =========================================================================
-  // TAB 3: DEVELOPER & CODING (PETA FILE, RESEP CODING, DEPLOY, RUNBOOK)
+  // TAB 3: DEVELOPER & CODING (PETA FILE, RESEP CODING, SKEMA DB, RUNBOOK)
   // =========================================================================
   {
     id: "tech-file-map",
@@ -742,10 +1033,10 @@ try {
     eyebrow: "Panduan Coding",
     title: "Peta Kode: Ubah X di File Mana?",
     subtitle:
-      "Kompas cepat bagi programmer sekolah ketika diminta memodifikasi tampilan, validasi, menu, atau alur bisnis.",
+      "Kompas cepat menuju file sumber yang tepat untuk modifikasi fitur, desain, skema, dan keamanan.",
     iconName: "compass",
     intro:
-      "Seluruh kode dibagi rapi menjadi dua workspace: frontend/ (Next.js 16 App Router) dan backend/ (NestJS 11 + Prisma MySQL). Gunakan peta berikut untuk langsung menuju file yang tepat.",
+      "Memori arsitektur lengkap tersimpan permanen di folder `docs/PROJECT_AI_KNOWLEDGE_BASE.md`, `docs/OPENAPI_SCHEMA_CATALOG.md`, dan aturan AI `AGENTS.md`.",
     sections: [
       {
         id: "kompas-modifikasi-cepat",
@@ -753,16 +1044,15 @@ try {
         table: {
           headers: ["Kebutuhan Modifikasi", "File Sumber", "Catatan Teknis"],
           rows: [
+            ["Aturan AI & Standar Skema Wajib", "AGENTS.md & docs/*.md", "Wajib diperbarui setiap menambah fitur atau endpoint baru."],
+            ["Spesifikasi JSON OpenAPI 3.1.0", "backend/src/modules/docs/openapi.spec.ts", "Melayani GET /api/v1/docs/openapi.json secara live."],
             ["Warna tema hijau/emas, font & variabel grafik", "frontend/app/globals.css", "Ubah --marhas-primary, --marhas-accent, --chart-1..5, dan blok .dark."],
-            ["Menu navigasi atas / Footer publik", "frontend/components/Navbar.tsx & Footer.tsx", "Kontak & sosmed otomatis membaca SettingsContext."],
-            ["Bagan struktur organisasi guru", "frontend/components/ManagementOrgTree.tsx", "Berdasarkan orgTier (1..5) dan reportsToId."],
+            ["Bagan struktur organisasi guru", "frontend/components/ManagementOrgTree.tsx", "Berdasarkan orgTier (1..4) dan reportsToId."],
             ["Tambah menu baru di Sidebar Admin", "frontend/components/admin/AdminShell.tsx", "Tambahkan item ke array NAV_ITEMS beserta daftar roles."],
             ["Dropdown status modern anti-terpotong", "frontend/components/admin/AdminSelect.tsx", "Dirender dengan createPortal ke document.body."],
             ["Grafik donat Kesiapan Modul", "frontend/components/ui/c-chart-21.tsx", "Data disuplai dari AdminCmsService.getDashboardStats()."],
-            ["Batas MB foto/PDF & kualitas kompresi WebP", "backend/src/modules/media/media.service.ts", "Sharp resize width: 1920, quality: 84; ukuran diatur env MAX_IMAGE_SIZE_MB."],
-            ["Durasi sesi login & lockout salah sandi 5x", "backend/src/modules/auth/auth.service.ts", "Default: kunci akun 15 menit saat failedLoginCount >= 5."],
+            ["Batas MB foto/PDF & kompresi WebP", "backend/src/modules/media/media.service.ts", "Sharp resize width: 1920, quality: 84."],
             ["Pesan error Bahasa Indonesia & kode ERR", "backend/src/common/filters/all-exceptions.filter.ts", "Tambahkan label kolom baru ke konstanta FIELD_LABELS."],
-            ["Allowlist tag HTML Rich Text Editor", "backend/src/common/utils/sanitize.util.ts", "Fungsi sanitizeRichHtml menyaring tag berbahaya pencegah XSS."],
           ],
         },
       },
@@ -775,26 +1065,14 @@ try {
     eyebrow: "Panduan Coding",
     title: "Resep Coding Backend & Prisma",
     subtitle:
-      "Pola standar menambah kolom database, validasi DTO, sanitasi input, cache publik, dan audit log di NestJS.",
+      "Pola standar menambah model Prisma, validasi DTO, sanitasi HTML, invalidasi cache, dan sinkronisasi OpenAPI.",
     iconName: "code",
     intro:
-      "Backend menerapkan ValidationPipe ketat (whitelist: true, forbidNonWhitelisted: true). Setiap properti JSON baru dari frontend wajib memiliki decorator class-validator pada DTO.",
+      "Sesuai aturan di AGENTS.md, setiap penambahan fitur wajib menyertakan class DTO tervalidasi, pemanggilan afterWrite(), serta pembaruan skema OpenAPI.",
     sections: [
       {
-        id: "resep-migrasi-prisma",
-        title: "1. Menambah Kolom / Tabel Prisma dengan Aman",
-        steps: [
-          "Edit backend/prisma/schema.prisma. Jika tabel sudah memiliki data, buat kolom baru opsional (String?) atau beri nilai @default(...) agar migrasi produksi mulus.",
-          "Jalankan `npx prisma migrate dev --name nama_perubahan` di komputer lokal untuk membuat file SQL baru di backend/prisma/migrations/.",
-          "Jangan pernah menjalankan `prisma migrate reset` di server produksi. Saat deploy di Railway, skrip `npm run start:railway` otomatis menjalankan `prisma migrate deploy`.",
-        ],
-      },
-      {
         id: "resep-endpoint-nestjs",
-        title: "2. Pola Standar DTO + Service + Controller",
-        paragraphs: [
-          "Selalu panggil this.afterWrite(...) setelah operasi tulis agar cache publik 60 detik langsung dibersihkan dan aksi terekam di tabel audit_logs.",
-        ],
+        title: "Pola Standar DTO + Service + Controller",
         codeBlocks: [
           {
             label: "1. DTO (admin.dto.ts)",
@@ -826,7 +1104,6 @@ try {
     },
   });
 
-  // Wajib: hapus cache publik & rekam jejak audit
   await this.afterWrite({
     user,
     action: 'AGENDA_CREATE',
@@ -863,14 +1140,14 @@ createAgenda(
     eyebrow: "Panduan Coding",
     title: "Resep Coding Frontend & UI Admin",
     subtitle:
-      "Cara fetch SSR tanpa lag, membuat halaman /admin baru, menggunakan AdminSelect, dan memasang konfirmasi aksi kritis.",
+      "Pola SSR cepat dengan serverFetch serta standar komponen AdminSelect, confirmAction, dan showErrorToast.",
     iconName: "wrench",
     intro:
-      "Gunakan primitif yang sudah disediakan agar tema terang/gelap, token otorisasi, pemilih Pustaka Media, serta toast error dua lapis berjalan konsisten.",
+      "Seluruh halaman ruang kerja /admin/* menggunakan hook useAdmin() untuk autentikasi otomatis, modal konfirmasi aksi penting, dan toast diagnostik.",
     sections: [
       {
         id: "pola-kode-frontend",
-        title: "SSR Fetch vs Admin Action dengan Konfirmasi",
+        title: "SSR Fetch vs Admin Mutation",
         codeBlocks: [
           {
             label: "Public SSR (page.tsx)",
@@ -879,9 +1156,7 @@ createAgenda(
 import { resolveMediaUrl } from "@/lib/api";
 
 export default async function PublicSection() {
-  // Otomatis memakai INTERNAL_API_URL dengan batas timeout 3500ms
   const items = (await serverFetch<NewsItem[]>("/public/news?limit=6")) ?? [];
-
   return items.map((n) => (
     <img key={n.id} src={resolveMediaUrl(n.imageUrl)} alt={n.title} />
   ));
@@ -906,16 +1181,9 @@ async function handleDelete(id: string, name: string) {
     await adminRequest(\`/admin/news/\${id}\`, { method: "DELETE" });
     showToast("Data berhasil dihapus.");
   } catch (err) {
-    // Otomatis menampilkan userMessage + kode ERR-XXXX untuk teknisi
     showErrorToast(err, "Gagal menghapus data.");
   }
 }`,
-          },
-        ],
-        callouts: [
-          {
-            tone: "tip",
-            text: "Sebelum push kodingan baru ke GitHub/Railway, selalu jalankan: `npm run build` di backend, lalu `npm run lint && npx tsc --noEmit && npm run build` di frontend.",
           },
         ],
       },
@@ -926,21 +1194,21 @@ async function handleDelete(id: string, name: string) {
     tab: "tech",
     group: "Infrastruktur",
     eyebrow: "Infrastruktur",
-    title: "Skema 21 Model & 7 Migrasi",
+    title: "Skema 22 Model & 8 Migrasi",
     subtitle:
-      "Ringkasan seluruh tabel MySQL, indeks performa komposit, dan urutan riwayat migrasi Prisma.",
+      "Pemetaan 22 model tabel MySQL Prisma (termasuk ApiDocDocument), 13 enum, dan indeks komposit.",
     iconName: "database",
     intro:
-      "Skema backend/prisma/schema.prisma terdiri atas 21 model, 13 enum, dan indeks komposit yang menjaga respons kueri tetap di bawah beberapa milidetik.",
+      "Skema backend/prisma/schema.prisma memuat 22 model relasional dengan 8 migrasi berurutan untuk performa tinggi.",
     sections: [
       {
-        id: "ringkasan-21-model",
-        title: "Daftar 21 Model Prisma",
+        id: "ringkasan-22-model",
+        title: "Daftar 22 Model Prisma",
         table: {
           headers: ["Domain", "Model Prisma", "Indeks Utama"],
           rows: [
             ["Auth & Audit", "User, AdminSession, AuditLog", "[role, isActive], [revokedAt, expiresAt], [refreshTokenHash], [createdAt]"],
-            ["Media Drive", "MediaAsset", "[createdAt], [folder, createdAt], [mimeType, createdAt]"],
+            ["Media & Docs .md", "MediaAsset, ApiDocDocument", "[folder, createdAt], [mimeType, createdAt], [tab, groupName, createdAt]"],
             ["Publikasi", "Announcement, NewsArticle, Achievement", "[status, isPinned, publishedAt], [status, expiresAt, publishedAt], [status, publishedAt]"],
             ["Akademik", "Program, ProgramProject", "[isActive, sortOrder], [programId, sortOrder]"],
             ["Karier BKK", "IndustryPartner, BkkJob, BkkApplication", "[status, createdAt], [status, major, jobType], [jobId, status]"],
@@ -958,10 +1226,10 @@ async function handleDelete(id: string, name: string) {
     eyebrow: "Infrastruktur",
     title: "Environment, Railway & VPS",
     subtitle:
-      "Aturan validasi env.validation.ts, panduan deploy 2 service di Railway + Volume, serta setup VPS Nginx/PM2.",
+      "Validasi ketat env.validation.ts, panduan deploy 2 service di Railway + Volume, serta setup VPS Nginx/PM2.",
     iconName: "server",
     intro:
-      "Backend akan menolak berjalan saat startup jika variabel rahasia tidak memenuhi syarat keamanan minimum di src/config/env.validation.ts.",
+      "Baik berkas gambar/PDF di Pustaka Media maupun berkas .md yang diunggah disimpan di dalam UPLOAD_DIR (/app/storage/uploads pada Railway Volume).",
     sections: [
       {
         id: "validasi-env-utama",
@@ -970,22 +1238,12 @@ async function handleDelete(id: string, name: string) {
           headers: ["Variabel", "Workspace", "Aturan Wajib"],
           rows: [
             ["DATABASE_URL", "backend", "Harus diawali mysql:// (di Railway isi ${{MySQL.MYSQL_URL}})."],
-            ["JWT_ACCESS_SECRET & JWT_REFRESH_SECRET", "backend", "Masing-masing minimal 32 karakter dan wajib berbeda satu sama lain."],
-            ["CORS_ORIGINS", "backend", "Daftar origin frontend dipisahkan koma tanpa garis miring di akhir."],
-            ["UPLOAD_DIR", "backend", "Di Railway wajib /app/storage/uploads sesuai Mount Path Railway Volume."],
-            ["NEXT_PUBLIC_API_URL & NEXT_PUBLIC_BACKEND_ORIGIN", "frontend", "Ditanam saat next build; wajib Redeploy frontend jika URL diubah."],
+            ["JWT_ACCESS_SECRET & JWT_REFRESH_SECRET", "backend", "Minimal 32 karakter dan wajib berbeda satu sama lain."],
+            ["CORS_ORIGINS", "backend", "Origin frontend dipisahkan koma tanpa garis miring di akhir."],
+            ["UPLOAD_DIR", "backend", "Di Railway wajib /app/storage/uploads sesuai Mount Path Volume."],
+            ["NEXT_PUBLIC_API_URL & NEXT_PUBLIC_BACKEND_ORIGIN", "frontend", "Ditanam saat next build; klik Redeploy frontend jika diubah."],
           ],
         },
-      },
-      {
-        id: "ringkasan-deploy-railway",
-        title: "Urutan Deploy Railway",
-        steps: [
-          "Buat project Railway dan tambahkan plugin database MySQL.",
-          "Deploy service pertama dengan Root Directory `backend` (otomatis membaca backend/railway.json) dan pasang Volume ke `/app/storage/uploads`.",
-          "Jalankan `npx prisma db seed` satu kali pada shell backend untuk mengisi 4 akun role dan data awal.",
-          "Deploy service kedua dengan Root Directory `frontend` (otomatis membaca frontend/railway.json), isi NEXT_PUBLIC_*, dan sesuaikan CORS_ORIGINS backend.",
-        ],
       },
     ],
   },
@@ -996,14 +1254,14 @@ async function handleDelete(id: string, name: string) {
     eyebrow: "Playbook Darurat",
     title: "Playbook Insiden & Debug Cepat",
     subtitle:
-      "Solusi instan saat admin lupa password, akun terkunci 15 menit, melacak kode ERR-XXXX, atau restore backup.",
+      "Perintah instan untuk reset password Super Admin, membuka lockout 15 menit, dan melacak kode ERR-XXXX.",
     iconName: "shield",
     intro:
-      "Gunakan kumpulan perintah darurat ini ketika terjadi kendala operasional mendadak di server produksi maupun lokal.",
+      "Simpan kumpulan skrip darurat ini untuk penanganan insiden cepat di terminal lokal, VPS, maupun Railway Shell.",
     sections: [
       {
         id: "reset-password-dan-unlock",
-        title: "Reset Password Darurat & Buka Kunci Akun",
+        title: "Reset Password Darurat & Unlock Akun",
         codeBlocks: [
           {
             label: "Reset Super Admin (Node CLI)",
@@ -1032,31 +1290,187 @@ const p = new PrismaClient();
 SET failed_login_count = 0, locked_until = NULL
 WHERE email = 'humas@smkmarhas.sch.id';`,
           },
-          {
-            label: "Restore Backup VPS",
-            language: "bash",
-            code: `# Restore dump MySQL harian dari scripts/backup-mysql.sh
-gunzip < /var/backups/smk-marhas/db_smk_marhas_YYYYMMDD_HHMMSS.sql.gz | mysql -u marhas_app -p smk_marhas_db`,
-          },
         ],
-      },
-      {
-        id: "checklist-diagnosa-cepat",
-        title: "Diagnosa Gejala Umum",
-        table: {
-          headers: ["Gejala di Lapangan", "Penyebab", "Solusi"],
-          rows: [
-            ["Muncul kode ERR-XXXXXXXX pada toast merah", "Exception terdeteksi AllExceptionsFilter", "Cari ID ERR-XXXXXXXX di Railway Deploy Logs / pm2 logs untuk melihat baris error persisnya."],
-            ["Login sukses tetapi terpental saat reload halaman", "Cookie marhas_rt ditolak browser", "Pastikan CORS_ORIGINS memuat domain HTTPS frontend secara persis tanpa slash akhir."],
-            ["Data diedit langsung di SQL namun web belum berubah", "Cache in-memory 60 detik masih aktif", "Tunggu maksimal 60 detik atau simpan perubahan lewat panel /admin agar cache langsung bersih."],
-          ],
-        },
       },
     ],
   },
 ];
 
+/**
+ * Mengonversi teks Markdown (.md) unggahan dari backend menjadi struktur DocSection[]
+ * agar otomatis mendapat TOC "Di halaman ini", tabel bergaya OpenAI, dan blok kode bertombol Salin.
+ */
+export function parseUploadedMarkdownToSections(
+  markdown: string,
+  openapiSpec?: Record<string, unknown> | null,
+): DocSection[] {
+  const lines = markdown.replace(/\r\n/g, "\n").split("\n");
+  const sections: DocSection[] = [];
+
+  let current: DocSection = {
+    id: "ringkasan-dokumen",
+    title: "Ringkasan Dokumen",
+    paragraphs: [],
+    steps: [],
+    codeBlocks: [],
+    callouts: [],
+  };
+
+  let inCode = false;
+  let codeLang = "text";
+  let codeBuffer: string[] = [];
+  let tableBuffer: string[] = [];
+
+  const flushTable = () => {
+    if (tableBuffer.length >= 2) {
+      const parseRow = (r: string) =>
+        r
+          .trim()
+          .replace(/^\|/, "")
+          .replace(/\|$/, "")
+          .split("|")
+          .map((c) => c.trim());
+
+      const headers = parseRow(tableBuffer[0]);
+      const bodyStart = /^[\s|:-]+$/.test(tableBuffer[1]) ? 2 : 1;
+      const rows = tableBuffer.slice(bodyStart).map(parseRow);
+      if (headers.length > 0 && rows.length > 0) {
+        current.table = { headers, rows };
+      }
+    }
+    tableBuffer = [];
+  };
+
+  const pushCurrentIfNotEmpty = () => {
+    flushTable();
+    const hasContent =
+      (current.paragraphs && current.paragraphs.length > 0) ||
+      (current.steps && current.steps.length > 0) ||
+      (current.codeBlocks && current.codeBlocks.length > 0) ||
+      (current.callouts && current.callouts.length > 0) ||
+      Boolean(current.table);
+    if (hasContent) {
+      sections.push(current);
+    }
+  };
+
+  for (const rawLine of lines) {
+    const trimmed = rawLine.trim();
+
+    if (trimmed.startsWith("```")) {
+      flushTable();
+      if (!inCode) {
+        inCode = true;
+        codeLang = trimmed.replace(/^```/, "").trim() || "text";
+        codeBuffer = [];
+      } else {
+        inCode = false;
+        current.codeBlocks = current.codeBlocks || [];
+        current.codeBlocks.push({
+          label: codeLang.toUpperCase(),
+          language: codeLang,
+          code: codeBuffer.join("\n"),
+        });
+        codeBuffer = [];
+      }
+      continue;
+    }
+
+    if (inCode) {
+      codeBuffer.push(rawLine);
+      continue;
+    }
+
+    if (trimmed.startsWith("|") && trimmed.endsWith("|")) {
+      tableBuffer.push(trimmed);
+      continue;
+    } else if (tableBuffer.length > 0) {
+      flushTable();
+    }
+
+    const headingMatch = trimmed.match(/^(#{1,3})\s+(.+)$/);
+    if (headingMatch) {
+      const level = headingMatch[1].length;
+      const headingText = headingMatch[2].trim();
+      if (level === 1 && sections.length === 0 && (!current.paragraphs || current.paragraphs.length === 0)) {
+        // Lewati H1 pembuka karena sudah tampil sebagai judul utama halaman
+        continue;
+      }
+      pushCurrentIfNotEmpty();
+      const slugId =
+        headingText
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "") || `bagian-${sections.length + 1}`;
+      current = {
+        id: `${slugId}-${sections.length + 1}`,
+        title: headingText,
+        paragraphs: [],
+        steps: [],
+        codeBlocks: [],
+        callouts: [],
+      };
+      continue;
+    }
+
+    if (!trimmed || trimmed === "---") {
+      continue;
+    }
+
+    if (trimmed.startsWith(">")) {
+      current.callouts = current.callouts || [];
+      current.callouts.push({
+        tone: "info",
+        text: trimmed.replace(/^>\s*/, ""),
+      });
+      continue;
+    }
+
+    if (/^(\d+\.|[-*])\s+/.test(trimmed)) {
+      current.steps = current.steps || [];
+      current.steps.push(trimmed.replace(/^(\d+\.|[-*])\s+/, ""));
+      continue;
+    }
+
+    current.paragraphs = current.paragraphs || [];
+    current.paragraphs.push(trimmed);
+  }
+
+  pushCurrentIfNotEmpty();
+
+  if (openapiSpec && Object.keys(openapiSpec).length > 0) {
+    sections.push({
+      id: "lampiran-openapi-schema",
+      title: "Lampiran Skema OpenAPI / JSON",
+      paragraphs: [
+        "Skema mesin terstruktur yang dilampirkan bersama dokumen ini:",
+      ],
+      codeBlocks: [
+        {
+          label: "OpenAPI / JSON Schema",
+          language: "json",
+          code: JSON.stringify(openapiSpec, null, 2),
+        },
+      ],
+    });
+  }
+
+  if (sections.length === 0) {
+    sections.push({
+      id: "isi-dokumen",
+      title: "Isi Dokumen",
+      paragraphs: [markdown],
+    });
+  }
+
+  return sections;
+}
+
 export function formatDocPageAsMarkdown(page: DocPageItem): string {
+  if (page.isUploadedDoc && page.uploadedMeta?.rawMarkdown) {
+    return page.uploadedMeta.rawMarkdown;
+  }
+
   const lines: string[] = [
     `# ${page.title}`,
     `> ${page.subtitle}`,
