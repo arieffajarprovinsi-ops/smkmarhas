@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   Award,
   Bell,
+  BookOpen,
   Briefcase,
   Building2,
   CheckCircle2,
@@ -122,9 +123,16 @@ const NAV_ITEMS: NavItem[] = [
     icon: Settings,
     roles: ALL_ROLES,
   },
+  {
+    label: "Panduan & API",
+    category: "Dokumentasi",
+    href: "/admin/panduan",
+    icon: BookOpen,
+    roles: ALL_ROLES,
+  },
 ];
 
-const NAV_ROW_HEIGHT = 48;
+const NAV_ROW_HEIGHT = 44;
 
 export default function AdminShell({
   children,
@@ -336,8 +344,8 @@ export default function AdminShell({
         <div
           className={`relative mt-3.5 flex flex-1 flex-col justify-between bg-[#111315] text-white shadow-[0_16px_38px_rgba(17,19,21,0.16)] ${
             expanded
-              ? "w-full rounded-[38px] pt-7 pb-5"
-              : "w-[74px] items-center rounded-full pt-7 pb-5"
+              ? "w-full rounded-[38px] pt-5 pb-4"
+              : "w-[74px] items-center rounded-full pt-5 pb-4"
           }`}
         >
           {/* Navigation Track */}
@@ -348,7 +356,7 @@ export default function AdminShell({
                 aria-hidden="true"
                 className="pointer-events-none absolute -right-[1px] z-10 h-[96px] w-[240px] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
                 style={{
-                  top: -24,
+                  top: -26,
                   transform: `translate3d(0, ${activeIndex * NAV_ROW_HEIGHT}px, 0)`,
                 }}
               >
@@ -368,7 +376,7 @@ export default function AdminShell({
                 aria-hidden="true"
                 className="pointer-events-none absolute -right-[1px] z-10 h-[96px] w-[62px] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
                 style={{
-                  top: -24,
+                  top: -26,
                   transform: `translate3d(0, ${activeIndex * NAV_ROW_HEIGHT}px, 0)`,
                 }}
               >
@@ -400,7 +408,7 @@ export default function AdminShell({
                     className="group relative z-20 flex w-full items-center pr-2.5 pl-[21px]"
                   >
                     <span
-                      className={`flex h-[42px] w-full items-center justify-between rounded-full px-4 text-[13.5px] transition-all duration-300 ${
+                      className={`flex h-[38px] w-full items-center justify-between rounded-full px-4 text-[13px] transition-all duration-300 ${
                         isActive
                           ? "bg-white font-bold text-[#111315] shadow-[0_6px_18px_rgba(17,19,21,0.10)]"
                           : "font-medium text-white/70 hover:bg-white/[0.07] hover:text-white"
@@ -408,7 +416,7 @@ export default function AdminShell({
                     >
                       <span className="flex min-w-0 items-center gap-3">
                         <Icon
-                          className={`h-[19px] w-[19px] shrink-0 ${
+                          className={`h-[18px] w-[18px] shrink-0 ${
                             isActive ? "stroke-[2.2] text-[#111315]" : "stroke-[1.9]"
                           }`}
                         />
@@ -439,7 +447,7 @@ export default function AdminShell({
                   className="group relative z-20 flex w-full items-center justify-center"
                 >
                   <span
-                    className={`relative flex h-[42px] w-[42px] items-center justify-center rounded-full transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    className={`relative flex h-[38px] w-[38px] items-center justify-center rounded-full transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       isActive
                         ? "translate-x-[7px] bg-white text-[#111315] shadow-[0_6px_16px_rgba(17,19,21,0.14)]"
                         : "text-white/65 hover:bg-white/10 hover:text-white"
