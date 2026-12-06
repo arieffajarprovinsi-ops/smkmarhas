@@ -10,6 +10,7 @@
 
 <p>
   <a href="../README.md">Monorepo Root</a> &middot;
+  <a href="../TECHNICAL_DOCUMENTATION.md">Panduan Coding</a> &middot;
   <a href="#daftar-route-halaman">Routes</a> &middot;
   <a href="#komponen-kunci--ui-architecture">Komponen Kunci</a> &middot;
   <a href="#arsitektur-state--integrasi-api">State &amp; API Client</a> &middot;

@@ -63,80 +63,72 @@ export interface DocPageItem {
 export const DOC_TABS: Array<{ id: DocTabId; label: string }> = [
   { id: "guide", label: "Panduan Portal" },
   { id: "api", label: "API Reference" },
-  { id: "tech", label: "Panduan Teknisi" },
+  { id: "tech", label: "Developer & Coding" },
 ];
 
 export const DOC_PAGES: DocPageItem[] = [
   // =========================================================================
-  // TAB 1: PANDUAN PORTAL (7 HALAMAN LENGKAP UNTUK HUMAS, BKK, SPMB, ADMIN)
+  // TAB 1: PANDUAN PORTAL (HUMAS, BKK, SPMB, SUPER ADMIN)
   // =========================================================================
   {
     id: "quickstart-portal",
     tab: "guide",
-    group: "Mulai Cepat",
-    eyebrow: "Gambaran Umum",
-    title: "Mulai Cepat & Hak Akses Portal",
+    group: "Memulai",
+    eyebrow: "Memulai",
+    title: "Ringkasan & Hak Akses Role",
     subtitle:
-      "Peta ruang kerja terpadu untuk Humas, BKK, Panitia SPMB, dan Super Admin SMK Marhas Margahayu",
+      "Pembagian akses ruang kerja untuk Humas, BKK, Panitia SPMB, dan Super Admin SMK Marhas Margahayu.",
     iconName: "compass",
     intro:
-      "Ruang kerja Admin (/admin) SMK Marhas Margahayu memisahkan wewenang setiap unit kerja sekolah secara aman menggunakan 4 role RBAC. Setiap perubahan konten otomatis menghapus cache publik (60 detik) dan tercatat ke dalam Audit Log.",
+      "Ruang kerja Admin (/admin) memisahkan wewenang setiap unit sekolah menggunakan 4 role RBAC. Setiap perubahan konten secara otomatis menghapus cache publik (60 detik) dan tercatat di Audit Log.",
     sections: [
       {
-        id: "matriks-role-rbca",
-        title: "Matriks 4 Role Pengguna (RBAC)",
+        id: "matriks-role-rbac",
+        title: "Matriks 4 Role Pengguna",
         paragraphs: [
-          "Backend (RolesGuard) menyaring seluruh endpoint berdasarkan decorator @Roles(...). Akun dengan role SUPER_ADMIN otomatis memiliki bypass penuh ke seluruh modul.",
+          "Backend (RolesGuard) memvalidasi role pada setiap request API. Akun SUPER_ADMIN memiliki akses penuh ke seluruh modul dan pengaturan operator.",
         ],
         table: {
-          headers: ["Role", "Unit Kerja", "Menu yang Dapat Diakses", "Batasan Khusus"],
+          headers: ["Role", "Unit Kerja", "Cakupan Menu & Izin Utama"],
           rows: [
             [
               "SUPER_ADMIN",
-              "Kepala IT / Administrator Utama",
-              "Semua 12 halaman admin, Akun Operator, Sesi Perangkat, Audit Log, Hapus Permanen",
-              "Tidak ada batasan modul",
+              "IT & Pimpinan",
+              "Seluruh 12 menu admin, kelola Akun Operator, Sesi Perangkat, Audit Log, dan hapus permanen.",
             ],
             [
               "HUMAS_EDITOR",
-              "Tim Humas, Redaksi & Akademik",
-              "Ringkasan, Pengumuman, Prestasi, Berita, Jurusan & Karya, Profil & Sarana, Pustaka Media (termasuk hapus file), Interaksi (Testimoni/FAQ)",
-              "Tidak mengelola lowongan BKK atau akun operator",
+              "Humas & Redaksi",
+              "Ringkasan, Pengumuman, Prestasi, Berita, Jurusan & Karya, Profil & Sarana, Pustaka Media (termasuk hapus berkas), Testimoni & FAQ.",
             ],
             [
               "BKK_OFFICER",
-              "Koordinator Bursa Kerja Khusus",
-              "Ringkasan, Pengumuman, Bursa Kerja BKK (Lowongan + Pipeline Pelamar + Export CSV), Pustaka Media (upload & pakai ulang), Interaksi & Mitra",
-              "Tidak mengedit berita, guru, atau menghapus file di Pustaka",
+              "Koordinator BKK",
+              "Ringkasan, Pengumuman, Bursa Kerja BKK (Lowongan, Pipeline Pelamar, Export CSV), Mitra Industri, dan Pustaka Media.",
             ],
             [
               "SPMB_PANITIA",
-              "Panitia Penerimaan Murid Baru",
-              "Ringkasan, Pengumuman SPMB, Pustaka Media (upload brosur PDF), Interaksi & Mitra (FAQ & Kotak Masuk), Pengaturan (spmb_config)",
-              "Fokus pengumuman, informasi pendaftaran & FAQ calon siswa",
+              "Panitia SPMB",
+              "Ringkasan, Pengumuman SPMB, Pustaka Media (brosur PDF), FAQ, Kotak Masuk, dan Pengaturan spmb_config.",
             ],
           ],
         },
         callouts: [
           {
             tone: "info",
-            text: "Akun awal hasil seed dev: admin@smkmarhas.sch.id (SUPER_ADMIN), humas@smkmarhas.sch.id (HUMAS_EDITOR), bkk@smkmarhas.sch.id (BKK_OFFICER), dan spmb@smkmarhas.sch.id (SPMB_PANITIA). Wajib ganti kata sandi di Pengaturan sebelum produksi.",
+            text: "Akun bawaan hasil seed: admin@smkmarhas.sch.id (SUPER_ADMIN), humas@smkmarhas.sch.id (HUMAS_EDITOR), bkk@smkmarhas.sch.id (BKK_OFFICER), dan spmb@smkmarhas.sch.id (SPMB_PANITIA). Segera perbarui sandi sebelum produksi.",
           },
         ],
       },
       {
-        id: "pintasan-produktifitas",
-        title: "Pintasan Keyboard & Navigasi Cepat",
-        paragraphs: [
-          "AdminShell menyediakan navigasi kilat serta perlindungan konfirmasi untuk aksi berisiko di seluruh halaman.",
-        ],
+        id: "pintasan-navigasi",
+        title: "Pintasan Keyboard",
         table: {
-          headers: ["Pintasan / Fitur", "Lokasi", "Fungsi"],
+          headers: ["Pintasan", "Konteks", "Fungsi"],
           rows: [
-            ["Ctrl + K / Cmd + K", "Seluruh /admin/*", "Membuka Command Palette untuk lompat ke menu apa pun sesuai role akun"],
-            ["Esc", "Modal & Dialog", "Menutup Command Palette atau membatalkan Modal Konfirmasi dengan aman (accepted = false)"],
-            ["Tombol Tema Bulan/Matahari", "Topbar Admin", "Mengganti tampilan Light Mode (#f4f5f3) dan Dark Mode (#0d0f12) secara instan"],
-            ["Lencana Angka Real-Time", "Sidebar BKK & Interaksi", "Menampilkan jumlah Pelamar berstatus NEW dan Kotak Masuk berstatus UNREAD"],
+            ["Ctrl + K / Cmd + K", "Seluruh halaman /admin", "Membuka Command Palette perpindahan modul cepat."],
+            ["/", "Halaman Panduan & API", "Memfokuskan kolom pencarian dokumentasi secara instan."],
+            ["Esc", "Modal & Konfirmasi", "Menutup jendela dialog atau membatalkan konfirmasi dengan aman."],
           ],
         },
       },
@@ -145,60 +137,48 @@ export const DOC_PAGES: DocPageItem[] = [
   {
     id: "panduan-dashboard",
     tab: "guide",
-    group: "Mulai Cepat",
-    eyebrow: "Statistik Real-Time",
-    title: "Dashboard & Grafik Kesiapan Modul",
+    group: "Memulai",
+    eyebrow: "Memulai",
+    title: "Dashboard & Grafik Kesiapan",
     subtitle:
-      "Cara membaca KPI live database dan chart donat Kesiapan Modul Sekolah tanpa angka tiruan",
+      "Cara kerja metrik real-time dan perhitungan persentase Kesiapan Modul Sekolah.",
     iconName: "settings",
     intro:
-      "Halaman utama /admin terhubung langsung ke endpoint GET /api/v1/admin/dashboard/stats yang menghitung seluruh catatan aktif MySQL secara paralel via Prisma.",
+      "Halaman /admin mengambil agregasi langsung dari MySQL melalui endpoint GET /api/v1/admin/dashboard/stats tanpa data statis.",
     sections: [
       {
-        id: "membaca-chart-kesiapan",
-        title: "Cara Kerja Grafik Kesiapan Modul (c-chart-21)",
-        paragraphs: [
-          "Komponen grafik donat berpola (components/ui/c-chart-21.tsx) dimuat secara dinamis (ssr: false) dengan Skeleton agar halaman tidak terasa lambat. Persentase kesiapan dihitung langsung oleh server:",
-        ],
+        id: "segmen-grafik-kesiapan",
+        title: "Segmen Grafik Kesiapan Modul (c-chart-21)",
         table: {
-          headers: ["Segmen Grafik", "Sumber Perhitungan Server", "Keterangan Operasional"],
+          headers: ["Segmen", "Sumber Data MySQL", "Makna Operasional"],
           rows: [
             [
-              "perhatian (Perlu Tindak Lanjut)",
+              "perhatian",
               "unreadInquiries + newApplications + draftOrPausedCount",
-              "Antrean kotak masuk belum dibaca, pelamar BKK baru, serta konten DRAFT/CLOSED.",
+              "Pesan masuk belum dibaca, pelamar BKK berstatus NEW, dan draf yang belum tayang.",
             ],
             [
-              "publikasi (Publikasi Aktif)",
+              "publikasi",
               "announcementsCount + achievementsCount + newsCount",
-              "Total pengumuman, prestasi, dan berita yang sudah berstatus PUBLISHED.",
+              "Jumlah pengumuman, prestasi, dan berita berstatus PUBLISHED.",
             ],
             [
-              "karier (BKK & Industri)",
+              "karier",
               "openJobsCount + partnersCount + projectsCount",
-              "Total lowongan berstatus OPEN, mitra industri unggulan, dan karya jurusan.",
+              "Lowongan kerja OPEN, mitra industri aktif, dan karya siswa.",
             ],
             [
-              "profil (Profil & Akademik)",
-              "programsCount + teachersCount + facilitiesCount + extracurricularsCount + galleriesCount + testimonialsCount + faqsCount",
-              "Entitas profil sekolah aktif yang tampil di website utama.",
+              "profil",
+              "programs + teachers + facilities + extracurriculars + galleries + testimonials + faqs",
+              "Total entitas profil dan akademik sekolah yang aktif.",
             ],
           ],
         },
         callouts: [
           {
             tone: "tip",
-            text: "Rumus moduleReadinessPct: ((publikasi + karier + profil) / (perhatian + publikasi + karier + profil)) x 100. Untuk menaikkan persentase menjadi 100%, selesaikan antrean inbox UNREAD, tindak lanjuti pelamar NEW, dan terbitkan konten DRAFT.",
+            text: "Persentase kesiapan meningkat mendekati 100% ketika tim menindaklanjuti kotak masuk UNREAD, memproses pelamar NEW, dan memublikasikan konten DRAFT.",
           },
-        ],
-      },
-      {
-        id: "analitik-harian-live",
-        title: "Grafik Tren Harian & Aktivitas Terbaru",
-        steps: [
-          "Kartu Analitik 7 Hari Terakhir merangkum event nyata dari tabel analytics_events_daily (page_views, news_reads, bkk_views, spmb_clicks).",
-          "Panel Pesan Terbaru & Pelamar Terbaru menampilkan 5 entri paling baru untuk ditindaklanjuti dalam satu klik.",
-          "Panel Audit Terbaru menampilkan 8 log mutasi terakhir (actorEmail, action, entity, summary, createdAt).",
         ],
       },
     ],
@@ -206,53 +186,22 @@ export const DOC_PAGES: DocPageItem[] = [
   {
     id: "panduan-humas-publikasi",
     tab: "guide",
-    group: "Panduan Humas",
-    eyebrow: "Publikasi & Redaksi",
-    title: "Berita, Pengumuman & Prestasi Siswa",
+    group: "Divisi Humas",
+    eyebrow: "Divisi Humas",
+    title: "Berita, Pengumuman & Prestasi",
     subtitle:
-      "Prosedur penulisan artikel rich-text, poster pengumuman berlampiran PDF, dan arsip piagam kejuaraan",
+      "Alur penerbitan artikel berita, pengumuman berlampiran poster/PDF, dan piagam kejuaraan siswa.",
     iconName: "newspaper",
     intro:
-      "Seluruh konten berita, pengumuman, dan prestasi langsung tampil di beranda serta halaman detail /berita/[slug], /pengumuman/[slug], dan /prestasi/[slug] setelah disimpan dengan status PUBLISHED.",
+      "Setiap konten berstatus PUBLISHED langsung tampil di halaman utama dan memiliki URL ramah SEO yang dibuat otomatis dari judul.",
     sections: [
       {
-        id: "alur-berita-sekolah",
-        title: "Mengelola Berita Sekolah (/admin/berita)",
+        id: "publikasi-berita-pengumuman",
+        title: "Langkah Penerbitan Standar",
         steps: [
-          "Pilih Tambah Berita lalu isi judul (slug URL dibuat otomatis dan dijamin unik oleh backend).",
-          "Pilih kategori resmi: Prestasi, Teknologi & PPLG, Otomotif & Mesin, Kegiatan, atau Karier & BKK.",
-          "Unggah sampul 16:9 lewat ImageUploadField atau ambil langsung dari Pustaka Media agar tidak menggandakan file.",
-          "Tulis badan artikel di RichContentEditor. Backend secara otomatis menyaring tag berbahaya lewat sanitizeRichHtml (mengizinkan p, br, h2-h4, strong, em, ul, ol, li, blockquote, a, img, hr, code, pre).",
-          "Aktifkan Flag Unggulan (isFeatured) agar muncul pada sorotan utama beranda, lalu simpan dengan status PUBLISHED.",
-        ],
-      },
-      {
-        id: "alur-pengumuman-resmi",
-        title: "Pengumuman Sekolah & Surat Edaran (/admin/pengumuman)",
-        paragraphs: [
-          "Pengumuman mendukung lima kategori resmi (SPMB, AKADEMIK, BKK, PRESTASI, UMUM) dan tiga prioritas (NORMAL, IMPORTANT, URGENT).",
-        ],
-        table: {
-          headers: ["Kolom Penting", "Fungsi di Website Publik", "Rekomendasi Humas & SPMB"],
-          rows: [
-            ["imageUrl", "Poster atau banner pengumuman berukuran optimal", "Gunakan rasio landscape agar rapi di modal dan detail /pengumuman/[slug]"],
-            ["attachmentUrl & attachmentLabel", "Tautan unduh dokumen PDF resmi sekolah", "Isi label jelas misalnya 'Unduh Brosur SPMB 2026/2027 (PDF)'"],
-            ["isPinned", "Menempelkan pengumuman di posisi paling atas", "Gunakan hanya untuk 1 sampai 2 pengumuman terpenting"],
-            ["expiresAt", "Menyembunyikan pengumuman secara otomatis setelah tanggal lewat", "Isi untuk jadwal ujian atau batas gelombang SPMB"],
-          ],
-        },
-      },
-      {
-        id: "alur-prestasi-siswa",
-        title: "Pencatatan Prestasi & Piagam (/admin/prestasi)",
-        paragraphs: [
-          "Modul prestasi mendukung level KABUPATEN, PROVINSI, NASIONAL, dan INTERNASIONAL. Setiap prestasi dapat ditautkan ke programId (PPLG atau Teknik Mesin) serta menyimpan file certificateUrl berupa PDF piagam kejuaraan.",
-        ],
-        callouts: [
-          {
-            tone: "info",
-            text: "Pastikan mengklik Tambah / Simpan satu kali dan tunggu toast hijau. Menghapus berita, pengumuman, atau prestasi selalu memunculkan Modal Konfirmasi terlebih dahulu.",
-          },
+          "Berita (/admin/berita): Pilih kategori resmi, unggah gambar sampul 16:9 atau pilih dari Pustaka Media, tulis isi di RichContentEditor, lalu simpan sebagai PUBLISHED.",
+          "Pengumuman (/admin/pengumuman): Isi poster gambar (imageUrl) bila ada, lampirkan PDF surat edaran melalui DocumentUploadField, atur prioritas (NORMAL, IMPORTANT, URGENT), dan isi expiresAt bila pengumuman berbatas waktu.",
+          "Prestasi (/admin/prestasi): Pilih tingkat kejuaraan (KABUPATEN s.d. INTERNASIONAL), hubungkan ke jurusan (PPLG / Teknik Mesin), dan lampirkan sertifikat PDF.",
         ],
       },
     ],
@@ -260,39 +209,34 @@ export const DOC_PAGES: DocPageItem[] = [
   {
     id: "panduan-humas-profil",
     tab: "guide",
-    group: "Panduan Humas",
-    eyebrow: "Profil & Akademik",
-    title: "Guru, Bagan Struktur, Jurusan & Sarana",
+    group: "Divisi Humas",
+    eyebrow: "Divisi Humas",
+    title: "Guru, Bagan Struktur & Sarana",
     subtitle:
-      "Mengatur hierarki Bagan Organisasi sekolah, karya siswa jurusan, fasilitas kampus 1/2, ekskul, dan galeri",
+      "Mengatur pohon organisasi pimpinan sekolah, jurusan, fasilitas Kampus 1/2, ekskul, dan galeri.",
     iconName: "users",
     intro:
-      "Menu Jurusan & Karya (/admin/jurusan) dan Profil & Sarana (/admin/profil-sekolah) mengendalikan halaman profil strategis sekolah beserta tampilan bagan struktur di /guru-staf.",
+      "Menu Profil & Sarana (/admin/profil-sekolah) dan Jurusan & Karya (/admin/jurusan) mengendalikan seluruh data struktural institusi.",
     sections: [
       {
-        id: "bagan-struktur-guru",
-        title: "Guru & Bagan Struktur Organisasi (/admin/profil-sekolah)",
-        paragraphs: [
-          "Pada tab Guru & Staf, setiap entri memiliki orgTier (Level Hierarki) dan reportsToId (Atasan Langsung) yang digunakan komponen publik ManagementOrgTree untuk menggambar bagan kepemimpinan otomatis.",
-        ],
+        id: "hierarki-bagan-guru",
+        title: "Pengaturan Bagan Organisasi (/guru-staf)",
         table: {
-          headers: ["Field Guru/Staf", "Kegunaan", "Catatan Pengisian"],
+          headers: ["Kolom", "Aturan Nilai", "Efek pada Halaman Publik"],
           rows: [
-            ["isLeadership", "Menandai pimpinan yang masuk ke struktur bagan utama", "Aktifkan untuk Kepala Sekolah, Wakasek, Kepala TU, dan Kaprog"],
-            ["orgTier (1 s.d. 5)", "Tingkat baris di bagan organisasi", "Tier 1 = Kepala Sekolah; Tier 2 = Wakasek/Kepala TU; Tier 3+ = Kaprog/Koordinator"],
-            ["reportsToId", "Menghubungkan garis bawahan ke atasannya", "Pilih atasan langsung melalui AdminSelect yang tersedia"],
-            ["slug, bio, education, expertise, experience", "Halaman detail profil /guru-staf/[slug]", "Lengkapi agar kartu guru dapat diklik pengunjung untuk membaca riwayat lengkap"],
+            ["isLeadership", "true / false", "Menampilkan staf pada struktur bagan kepemimpinan utama."],
+            ["orgTier", "1 sampai 5", "1 = Kepala Sekolah, 2 = Wakasek/Ka.TU, 3+ = Kaprog & Koordinator."],
+            ["reportsToId", "ID Guru Atasan", "Menggambar garis relasi vertikal ke atasan langsung di ManagementOrgTree."],
           ],
         },
       },
       {
-        id: "sarana-ekskul-galeri",
-        title: "Sarana Kampus 1/2, Ekskul, Galeri & Jurusan",
+        id: "sarana-dan-galeri",
+        title: "Kampus 1/2, Ekskul & Galeri",
         steps: [
-          "Tab Sarana (/admin/profil-sekolah): Pisahkan aset bengkel/lab secara akurat antara KAMPUS_1 dan KAMPUS_2, lengkapi kapasitas dan gallery_images.",
-          "Tab Ekstrakurikuler: Atur jadwal latihan, nama pembina, catatan prestasi ekskul, serta daftar tujuan dan aktivitas kegiatan.",
-          "Tab Galeri: Pilih media_type PHOTO (foto dokumentasi WebP) atau VIDEO (isi video_url YouTube/embed serta thumbnail imageUrl).",
-          "Halaman Jurusan & Karya (/admin/jurusan): Edit detail Program PPLG dan TEKNIK_MESIN (kompetensi, prospek karier, alat/teknologi) serta kelola showcase karya unggulan siswa.",
+          "Sarana: Kelompokkan ruang praktik ke KAMPUS_1 atau KAMPUS_2 agar tab filter halaman /fasilitas akurat.",
+          "Galeri: Gunakan tipe PHOTO untuk foto kegiatan (otomatis WebP) atau VIDEO untuk tautan dokumentasi video.",
+          "Jurusan & Karya: Perbarui daftar kompetensi, prospek karier, teknologi, dan portofolio proyek siswa.",
         ],
       },
     ],
@@ -301,217 +245,175 @@ export const DOC_PAGES: DocPageItem[] = [
     id: "panduan-pustaka",
     tab: "guide",
     group: "Manajemen Aset",
-    eyebrow: "Drive Sekolah",
+    eyebrow: "Manajemen Aset",
     title: "Pustaka Media (Drive Sekolah)",
     subtitle:
-      "Cara memanggil kembali, memfilter, menyalin URL, dan merawat gambar WebP serta dokumen PDF terpusat",
+      "Penyimpanan terpusat untuk memanggil ulang foto WebP dan dokumen PDF tanpa unggah berulang.",
     iconName: "harddrive",
     intro:
-      "Pustaka Media (/admin/pustaka) menyimpan riwayat seluruh berkas yang pernah diunggah oleh operator agar dapat dipanggil ulang seperti Google Drive pada berita, pengumuman, guru, lowongan BKK, dan pengaturan sekolah.",
+      "Halaman /admin/pustaka bekerja layaknya Google Drive internal sekolah dan terhubung langsung ke tombol Pilih dari Pustaka Media di seluruh form editor.",
     sections: [
       {
-        id: "fitur-pustaka-drive",
-        title: "Fitur Utama File Manager Pustaka Media",
+        id: "cara-pakai-pustaka",
+        title: "Alur Kerja Pustaka Media",
         steps: [
-          "Pencarian Instan & Filter: Cari nama file asli/folder di kotak pencarian, lalu saring per folder (general, news, announcements, bkk, profiles) atau tipe (Semua, Gambar, PDF).",
-          "Pratinjau & Salin URL: Klik kartu file untuk melihat pratinjau ukuran penuh, dimensi piksel (width x height), ukuran KB/MB, dan pengunggahnya; klik ikon salin untuk menyalin URL ke clipboard.",
-          "Pemakaian Ulang Tanpa Unggah Ulang: Di setiap form admin (Berita, Pengumuman, BKK, dll.), klik tombol Pilih dari Pustaka Media (MediaPickerModal) agar tidak memenuhi disk server.",
-          "Mode Grid & List: Beralih antara tampilan kisi visual atau tabel daftar ringkas dengan tombol Muat Lebih Banyak (paginasi cursor skip/take).",
+          "Unggah berkas JPG/PNG/WebP (maks 5 MB) atau dokumen PDF (maks 10 MB) ke folder kategori (news, announcements, bkk, profiles, general).",
+          "Server memverifikasi magic bytes biner asli dan mengonversi foto secara otomatis ke format WebP (lebar maks 1920px, kualitas 84).",
+          "Gunakan pencarian nama berkas, filter tipe (Gambar / PDF), klik kartu untuk pratinjau penuh atau menyalin URL, dan pakai ulang di banyak halaman sekaligus.",
         ],
-        callouts: [
-          {
-            tone: "tip",
-            text: "Setiap gambar JPG/PNG yang diunggah ke Pustaka otomatis dikompresi ke format WebP (lebar maks 1920px, kualitas 84) dan diverifikasi biner aslinya (magic bytes).",
-          },
-        ],
-      },
-      {
-        id: "batas-hapus-pustaka",
-        title: "Keamanan Penghapusan Aset",
-        paragraphs: [
-          "Penghapusan file di /admin/pustaka memanggil modal konfirmasi permanen (confirmAction) dan menghapus file fisik dari disk/Volume Railway. Fitur hapus berkas dibatasi hanya untuk SUPER_ADMIN dan HUMAS_EDITOR agar file berita atau piagam tidak terhapus tidak sengaja.",
-        ],
-      },
-    ],
-  },
-  {
-    id: "panduan-bkk-layanan",
-    tab: "guide",
-    group: "Panduan BKK & Layanan",
-    eyebrow: "Karier & Interaksi",
-    title: "Bursa Kerja BKK & Interaksi Publik",
-    subtitle:
-      "Pipeline pelamar 5 tahap dengan konfirmasi status kritis, WhatsApp, export CSV, dan kelola mitra industri",
-    iconName: "briefcase",
-    intro:
-      "Halaman /admin/bkk melayani koordinator BKK mulai dari publikasi lowongan kerja/PKL hingga penyaringan pelamar, sedangkan /admin/interaksi mengelola Kotak Masuk, Testimoni, Mitra Industri, dan FAQ.",
-    sections: [
-      {
-        id: "pipeline-pelamar-bkk",
-        title: "Alur 5 Status Pelamar & Proteksi Konfirmasi",
-        paragraphs: [
-          "Setiap pelamar yang mendaftar lewat /bursa-kerja/[slug] menerima trackingCode unik yang dapat dicek kembali oleh alumni di website publik.",
-        ],
-        table: {
-          headers: ["Status Pipeline", "Warna Badge", "Konfirmasi Modal?", "Tindakan Operator BKK"],
-          rows: [
-            ["NEW", "Biru / Info", "Tidak", "Berkas lamaran & CV PDF baru masuk dari portal publik"],
-            ["REVIEWING", "Kuning / Peringatan", "Tidak", "CV sedang ditinjau oleh tim BKK / HRD mitra"],
-            ["INTERVIEW", "Oranye / Aksen", "Tidak", "Kandidat dijadwalkan wawancara; tuliskan jadwal di Catatan Internal"],
-            ["ACCEPTED", "Hijau / Sukses", "Ya (Wajib Konfirmasi)", "Kandidat dinyatakan diterima bekerja/PKL"],
-            ["REJECTED", "Merah / Bahaya", "Ya (Wajib Konfirmasi)", "Lamaran tidak lolos seleksi; sistem meminta konfirmasi mencegah salah klik"],
-          ],
-        },
         callouts: [
           {
             tone: "info",
-            text: "Dropdown AdminSelect dirender lewat createPortal agar menu status selalu tampil utuh di atas tabel, dan setiap pilihan kritis (ACCEPTED / REJECTED) otomatis memicu Modal Konfirmasi global sebelum request PATCH dikirim ke server.",
+            text: "Penghapusan berkas di Pustaka dibatasi untuk SUPER_ADMIN dan HUMAS_EDITOR serta dilindungi dialog konfirmasi permanen.",
           },
-        ],
-      },
-      {
-        id: "fitur-ekspor-whatsapp",
-        title: "Catatan Internal, WhatsApp & Ekspor CSV",
-        steps: [
-          "Tombol Catatan pada baris pelamar membuka modal catatan adminNotes untuk menyimpan hasil wawancara.",
-          "Tombol WA menormalisasi nomor kandidat secara otomatis ke format wa.me/62... dan membuka percakapan WhatsApp dalam tab baru.",
-          "Tombol Unduh CSV mengunduh seluruh rekap pelamar dari GET /api/v1/admin/bkk-applications/export yang sudah dilindungi dari CSV Formula Injection.",
-          "Di /admin/interaksi, pantau pesan masuk (/kontak) dengan status UNREAD -> READ -> REPLIED -> ARCHIVED serta tambah logo Mitra Industri (marquee baris 1 atau 2).",
         ],
       },
     ],
   },
   {
-    id: "panduan-spmb-keamanan",
+    id: "panduan-bkk-spmb",
     tab: "guide",
-    group: "SPMB & Keamanan",
-    eyebrow: "Konfigurasi & Audit",
-    title: "SPMB, Pengaturan, Operator & Audit",
+    group: "BKK, SPMB & Sistem",
+    eyebrow: "BKK, SPMB & Sistem",
+    title: "BKK, SPMB, Pengaturan & Sesi",
     subtitle:
-      "Mengubah link pendaftaran SPMB, profil kepala sekolah, mengelola akun operator, sesi aktif, dan jejak audit",
-    iconName: "megaphone",
+      "Seleksi pelamar kerja BKK, pembaruan gelombang SPMB, manajemen operator, dan pencabutan sesi perangkat.",
+    iconName: "briefcase",
     intro:
-      "Menu /admin/pengaturan memuat 4 tab utama (Pengaturan, Keamanan & Sesi, Akun Operator, Audit Log) untuk menjaga keakuratan identitas sekolah dan keamanan akses admin.",
+      "Setiap perubahan status sensitif pada portal dilindungi dropdown Portal AdminSelect dan modal konfirmasi global untuk mencegah kesalahan klik.",
     sections: [
       {
-        id: "konfigurasi-spmb-identitas",
-        title: "Kelompok Pengaturan Utama (SchoolSetting)",
+        id: "alur-seleksi-bkk",
+        title: "Pipeline Pelamar BKK (/admin/bkk)",
         table: {
-          headers: ["Key Pengaturan", "Peran Pengubah", "Data yang Dikontrol"],
+          headers: ["Status", "Konfirmasi Wajib?", "Keterangan"],
           rows: [
-            ["spmb_config", "SUPER_ADMIN, SPMB_PANITIA", "academicYear, waveLabel, portalUrl, isOpen (buka/tutup), ctaLabel tombol daftar"],
-            ["general_info", "SUPER_ADMIN, SPMB_PANITIA", "schoolName, shortTitle, npsn (20227948), accreditation, principalName, principalPhoto, tagline"],
-            ["contact_info", "SUPER_ADMIN, SPMB_PANITIA", "address, phone, whatsapp, whatsappUrl, mapsEmbedUrl, email, operationalHours, sosial media"],
-            ["hero_stats & home_stats", "SUPER_ADMIN, SPMB_PANITIA", "Angka tingkat keterserapan alumni, siswa aktif, mitra industri, dan guru bersertifikat"],
+            ["NEW -> REVIEWING -> INTERVIEW", "Tidak", "Tahap peninjauan berkas CV dan penjadwalan wawancara."],
+            ["ACCEPTED", "Ya (Modal Konfirmasi)", "Pelamar dinyatakan diterima bekerja atau magang industri."],
+            ["REJECTED", "Ya (Modal Konfirmasi)", "Pelamar dinyatakan belum lolos seleksi lowongan."],
           ],
         },
       },
       {
-        id: "sesi-operator-audit",
-        title: "Manajemen Sesi Perangkat, Akun Operator & Audit Log",
+        id: "pengaturan-spmb-dan-keamanan",
+        title: "SPMB, Operator & Keamanan Sesi (/admin/pengaturan)",
         steps: [
-          "Tab Keamanan & Sesi: Ganti kata sandi Anda (minimal 8 karakter) dan pantau semua perangkat yang masih memiliki refresh token aktif. Klik Cabut Sesi pada perangkat asing atau laptop bersama.",
-          "Tab Akun Operator (khusus SUPER_ADMIN): Buat operator baru untuk Humas/BKK/SPMB, nonaktifkan akses sementara tanpa menghapus riwayat, atau hapus akun bila diperlukan.",
-          "Tab Audit Log: Memeriksa kronologi aktivitas sistem (login sukses/gagal, upload/hapus media, pembaruan pengaturan, penghapusan entitas) lengkap dengan email aktor dan stempel waktu.",
+          "Tab Pengaturan: Ubah spmb_config (tahun ajaran, label gelombang, link pendaftaran, status buka/tutup), general_info, dan contact_info.",
+          "Tab Keamanan & Sesi: Ubah kata sandi akun aktif dan cabut sesi perangkat asing dari daftar AdminSession.",
+          "Tab Akun Operator (khusus SUPER_ADMIN): Tambah operator baru, ubah role, atau nonaktifkan akun staf yang sudah tidak bertugas.",
         ],
       },
     ],
   },
 
   // =========================================================================
-  // TAB 2: API REFERENCE (5 HALAMAN TEKNIS LENGKAP & KODE STATUS)
+  // TAB 2: API REFERENCE (OPENAI / STRIPE STYLE WITH TABBED EXAMPLES)
   // =========================================================================
   {
     id: "api-auth-overview",
     tab: "api",
-    group: "Fundamen API",
-    eyebrow: "Autentikasi & Sesi",
-    title: "Auth, JWT Dual-Token & Cookie Sesi",
+    group: "Core Concepts",
+    eyebrow: "Core Concepts",
+    title: "Authentication & Sessions",
     subtitle:
-      "Arsitektur Bearer Access Token (20 menit), Refresh Token Argon2id HttpOnly Cookie (7 hari), dan brute-force lock",
+      "Skema autentikasi Bearer JWT (20 menit), rotasi cookie HttpOnly marhas_rt (7 hari), dan proteksi brute-force.",
     iconName: "lock",
     intro:
-      "Seluruh endpoint API berada di bawah prefix global /api/v1. Secara default JwtAuthGuard menjaga seluruh route terkecuali controller/handler yang diberi decorator @Public().",
+      "Semua endpoint menggunakan base path /api/v1. Endpoint privat memerlukan header Authorization: Bearer <accessToken>, sementara pembaruan token ditangani otomatis melalui cookie HttpOnly marhas_rt.",
     sections: [
       {
-        id: "mekanisme-token-cookie",
-        title: "Mekanisme Token, Cookie marhas_rt & Lockout",
+        id: "auth-flow-example",
+        title: "Login, Bearer Request & Token Refresh",
         paragraphs: [
-          "Password operator dan token refresh di-hash di MySQL dengan Argon2id (memoryCost: 19456, timeCost: 2, parallelism: 1). Kegagalan login 5 kali berturut-turut mengunci akun selama 15 menit dan mencatat AUTH_LOGIN_FAILED ke AuditLog.",
+          "Password dan hash refresh token disimpan menggunakan Argon2id (memoryCost: 19456, timeCost: 2, parallelism: 1). Lima kali gagal login berturut-turut mengunci akun selama 15 menit.",
         ],
-        table: {
-          headers: ["Komponen Keamanan", "Konfigurasi Produksi", "Catatan Implementasi"],
-          rows: [
-            ["Access Token", "Header Authorization: Bearer <jwt>, TTL 20m", "Disimpan sementara di sessionStorage frontend & memory ref"],
-            ["Cookie Refresh Token", "Nama: marhas_rt, HttpOnly, Path=/, TTL 7 hari", "Di NODE_ENV=production memakai sameSite: 'none' dan secure: true untuk Railway lintas subdomain"],
-            ["Throttling Global", "ThrottlerModule 120 req / 60 detik per IP", "Memakai trust proxy = 1 untuk membaca IP klien asli di balik proxy"],
-            ["Rate Limit Login / Refresh", "/auth/login: 8/60s | /auth/refresh: 20/60s", "Mengembalikan HTTP 429 RATE_LIMIT_EXCEEDED jika dilewati"],
-          ],
-        },
         codeBlocks: [
           {
-            label: "cURL Login & Refresh Session",
+            label: "cURL",
             language: "bash",
-            code: `# 1. Login dan simpan cookie marhas_rt
+            code: `# Login & terima cookie HttpOnly marhas_rt
 curl -i -X POST http://localhost:4000/api/v1/auth/login \\
   -H "Content-Type: application/json" \\
-  -d '{"email":"admin@smkmarhas.sch.id","password":"PasswordKuatAnda"}'
+  -d '{"email":"admin@smkmarhas.sch.id","password":"MarhasUnggul#2027!"}'
 
-# 2. Panggil endpoint admin dengan Bearer token
+# Request endpoint terproteksi dengan Access Token
 curl http://localhost:4000/api/v1/admin/dashboard/stats \\
-  -H "Authorization: Bearer <ACCESS_TOKEN>"
+  -H "Authorization: Bearer <ACCESS_TOKEN>"`,
+          },
+          {
+            label: "TypeScript (Admin Client)",
+            language: "ts",
+            code: `// Di dalam komponen /admin/* gunakan helper adminRequest dari useAdmin()
+// Otomatis menyisipkan Bearer token & silent refresh saat 401
+const { adminRequest } = useAdmin();
 
-# 3. Refresh token dengan cookie HttpOnly
-curl -X POST http://localhost:4000/api/v1/auth/refresh \\
-  --cookie "marhas_rt=<COOKIE_VALUE>" -H "Content-Type: application/json" -d "{}"`,
+const stats = await adminRequest<DashboardStats>("/admin/dashboard/stats");`,
+          },
+          {
+            label: "200 Response",
+            language: "json",
+            code: `{
+  "success": true,
+  "data": {
+    "accessToken": "eyJhbGciOiJIUzI1NiIs...",
+    "user": {
+      "id": "cm4...",
+      "email": "admin@smkmarhas.sch.id",
+      "fullName": "Super Admin SMK Marhas",
+      "role": "SUPER_ADMIN",
+      "avatarUrl": "/images/logo-marhas.webp"
+    }
+  },
+  "timestamp": "2026-12-06T10:15:58.000Z"
+}`,
           },
         ],
       },
       {
-        id: "endpoint-auth-list",
-        title: "Daftar Lengkap Endpoint /auth",
+        id: "auth-endpoints",
+        title: "Auth Endpoints",
         endpoints: [
           {
             method: "POST",
             path: "/api/v1/auth/login",
-            auth: "@Public() (8 req / 60s)",
-            description: "Autentikasi email & password. Mengembalikan accessToken, user, dan Set-Cookie marhas_rt.",
+            auth: "Public · 8 req/m",
+            description: "Autentikasi email & password; mengembalikan accessToken dan menyetel cookie marhas_rt.",
           },
           {
             method: "POST",
             path: "/api/v1/auth/refresh",
-            auth: "@Public() (20 req / 60s)",
-            description: "Merotasi refresh token dari cookie marhas_rt atau body refreshToken menjadi pasangan baru.",
+            auth: "Cookie marhas_rt · 20 req/m",
+            description: "Memutar sesi refresh token menjadi accessToken baru.",
           },
           {
             method: "POST",
             path: "/api/v1/auth/logout",
-            auth: "@Public()",
-            description: "Mencabut sesi refresh token aktif pada database dan menghapus cookie marhas_rt.",
+            auth: "Public",
+            description: "Mencabut sesi saat ini di database dan menghapus cookie marhas_rt.",
           },
           {
             method: "GET",
             path: "/api/v1/auth/me",
             auth: "Bearer JWT",
-            description: "Mengambil profil user admin saat ini beserta role dan avatar.",
+            description: "Mengambil profil pengguna yang sedang terautentikasi.",
           },
           {
             method: "PATCH",
             path: "/api/v1/auth/password",
             auth: "Bearer JWT",
-            description: "Mengganti password akun aktif (newPassword minimal 8, maksimal 128 karakter).",
+            description: "Mengganti password akun aktif (minimal 8, maksimal 128 karakter).",
           },
           {
             method: "GET",
             path: "/api/v1/auth/sessions",
             auth: "Bearer JWT",
-            description: "Daftar sesi AdminSession yang aktif milik akun (ipAddress, userAgent, isCurrent).",
+            description: "Daftar perangkat yang memiliki sesi aktif pada akun saat ini.",
           },
           {
             method: "DELETE",
             path: "/api/v1/auth/sessions/:id",
             auth: "Bearer JWT",
-            description: "Mencabut satu sesi perangkat tertentu milik akun yang sedang login.",
+            description: "Mencabut akses sesi perangkat tertentu dari jarak jauh.",
           },
         ],
       },
@@ -520,197 +422,192 @@ curl -X POST http://localhost:4000/api/v1/auth/refresh \\
   {
     id: "api-error-format",
     tab: "api",
-    group: "Fundamen API",
-    eyebrow: "Kontrak Respons",
-    title: "Format Standar & Kode Diagnostik",
+    group: "Core Concepts",
+    eyebrow: "Core Concepts",
+    title: "Errors & Status Codes",
     subtitle:
-      "Struktur envelope ResponseInterceptor dan sistem pesan dua audiens AllExceptionsFilter (userMessage vs technicalMessage)",
+      "Kontrak respons error dua lapis (AllExceptionsFilter): pesan ramah pengguna dan kode diagnostik ERR-XXXX.",
     iconName: "shield",
     intro:
-      "Setiap respons API dibungkus seragam agar UI dapat menampilkan pesan ramah dalam bahasa Indonesia kepada pengguna sekaligus menyertakan kode pelacakan bagi teknisi backend.",
+      "Semua respons sukses dibungkus oleh ResponseInterceptor, sedangkan seluruh exception HTTP maupun Prisma dinormalisasi oleh AllExceptionsFilter.",
     sections: [
       {
-        id: "kontrak-json-sukses-error",
-        title: "Contoh Payload Sukses vs Error",
+        id: "error-envelope-schema",
+        title: "Error Object & Client Handling",
         codeBlocks: [
           {
-            label: "Envelope Sukses & Error Dual-Audience",
+            label: "Error JSON",
             language: "json",
-            code: `// Respons Sukses (ResponseInterceptor)
-{
-  "success": true,
-  "data": { "status": "healthy", "database": "mysql-connected" },
-  "timestamp": "2026-12-06T10:00:00.000Z"
-}
-
-// Respons Error (AllExceptionsFilter)
-{
+            code: `{
   "success": false,
-  "statusCode": 409,
-  "errorCode": "UNIQUE_CONSTRAINT",
-  "requestId": "ERR-4F8B1C2D",
-  "message": "Data dengan identitas atau slug yang sama sudah terdaftar di sistem.",
-  "userMessage": "Data dengan identitas atau slug yang sama sudah terdaftar di sistem.",
-  "technicalMessage": "Unique constraint failed on \\"users_email_key\\"",
-  "details": { "target": "users_email_key" },
-  "path": "/api/v1/admin/users",
-  "timestamp": "2026-12-06T10:00:00.000Z"
+  "statusCode": 400,
+  "errorCode": "VALIDATION_ERROR",
+  "requestId": "ERR-8A2F19C0",
+  "message": "Judul minimal terdiri dari 3 karakter.",
+  "userMessage": "Judul minimal terdiri dari 3 karakter.",
+  "technicalMessage": "Validation failed (1 field error)",
+  "errors": ["Judul minimal terdiri dari 3 karakter."],
+  "details": {
+    "validationErrors": ["title must be longer than or equal to 3 characters"]
+  },
+  "path": "/api/v1/admin/announcements",
+  "timestamp": "2026-12-06T10:20:00.000Z"
+}`,
+          },
+          {
+            label: "TypeScript Handler",
+            language: "ts",
+            code: `import { extractErrorDisplay } from "@/lib/api";
+
+try {
+  await adminRequest("/admin/announcements", { method: "POST", body });
+} catch (err) {
+  // userMessage -> Bahasa Indonesia jelas untuk staf sekolah
+  // technicalDetail -> "VALIDATION_ERROR | HTTP 400 | ERR-8A2F19C0 | ..."
+  const { userMessage, technicalDetail } = extractErrorDisplay(err);
+  showToast(userMessage, "error", technicalDetail);
 }`,
           },
         ],
       },
       {
-        id: "daftar-error-codes",
-        title: "Tabel Lengkap errorCode AllExceptionsFilter",
+        id: "error-codes-reference",
+        title: "Daftar errorCode Standar",
         table: {
-          headers: ["errorCode", "HTTP", "Sumber Exception", "Pesan Pengguna (userMessage)"],
+          headers: ["errorCode", "HTTP", "Penyebab Teknis"],
           rows: [
-            ["VALIDATION_ERROR", "400", "ValidationPipe / forbidNonWhitelisted", "Diterjemahkan per nama kolom (misal 'Judul minimal terdiri dari 5 karakter.')"],
-            ["UNIQUE_CONSTRAINT", "409", "Prisma P2002", "Data dengan identitas atau slug yang sama sudah terdaftar di sistem."],
-            ["FOREIGN_KEY_CONSTRAINT", "400", "Prisma P2003", "Referensi data terkait tidak ditemukan atau masih digunakan oleh data lain."],
-            ["RECORD_NOT_FOUND", "404", "Prisma P2025", "Data yang diminta tidak ditemukan atau sudah dihapus."],
-            ["VALUE_TOO_LONG", "400", "Prisma P2000", "Teks pada salah satu kolom terlalu panjang melebihi kapasitas."],
-            ["DATABASE_REQUEST_ERROR", "400", "Prisma Known Request Lainnya", "Permintaan ke basis data tidak dapat diproses."],
-            ["RATE_LIMIT_EXCEEDED", "429", "ThrottlerGuard", "Terlalu banyak percobaan dalam waktu singkat. Mohon tunggu 1 menit."],
-            ["PAYLOAD_TOO_LARGE", "413", "Multer LIMIT_FILE_SIZE", "Ukuran berkas yang dikirim melebihi batas maksimal server."],
-            ["AUTH_UNAUTHORIZED", "401", "JwtAuthGuard / Token Salah", "Sesi masuk Anda telah berakhir atau belum terautentikasi."],
-            ["AUTH_FORBIDDEN", "403", "RolesGuard", "Akun Anda tidak memiliki izin untuk melakukan tindakan ini."],
-            ["RESOURCE_NOT_FOUND", "404", "NotFoundException / Rute Salah", "Data atau halaman yang diminta tidak ditemukan."],
-            ["INTERNAL_SERVER_ERROR", "500", "Error tak tertangani", "Terjadi kendala pada server kami. Silakan coba beberapa saat lagi."],
+            ["VALIDATION_ERROR", "400", "DTO gagal validasi class-validator atau terdapat field asing (forbidNonWhitelisted)."],
+            ["AUTH_UNAUTHORIZED", "401", "Token Bearer kedaluwarsa/kosong atau refresh cookie tidak valid."],
+            ["AUTH_FORBIDDEN", "403", "Role pengguna tidak diizinkan oleh @Roles(...) pada controller."],
+            ["RESOURCE_NOT_FOUND / RECORD_NOT_FOUND", "404", "Route tidak ada atau baris Prisma P2025 tidak ditemukan."],
+            ["UNIQUE_CONSTRAINT", "409", "Konflik data unik Prisma P2002 (slug, email, atau kode jurusan kembar)."],
+            ["FOREIGN_KEY_CONSTRAINT", "400", "Pelanggaran relasi Prisma P2003 (ID referensi tidak valid)."],
+            ["VALUE_TOO_LONG", "400", "Teks melampaui panjang kolom VarChar MySQL (Prisma P2000)."],
+            ["PAYLOAD_TOO_LARGE", "413", "Ukuran berkas upload melewati batas Multer (10 MB)."],
+            ["RATE_LIMIT_EXCEEDED", "429", "Melampaui batas kuota request per menit ThrottlerGuard."],
+            ["INTERNAL_SERVER_ERROR", "500", "Exception tak terduga; lacak stack trace di log server memakai requestId."],
           ],
         },
-        callouts: [
-          {
-            tone: "tip",
-            text: "Pada frontend, fungsi extractErrorDisplay() di lib/api.ts memformat toast error agar userMessage menjadi judul utama dan baris bawah menampilkan errorCode | HTTP statusCode | requestId | technicalMessage.",
-          },
-        ],
       },
     ],
   },
   {
     id: "api-public-endpoints",
     tab: "api",
-    group: "Endpoint Publik",
-    eyebrow: "Public API",
-    title: "Endpoint Publik, Search & Pelacakan BKK",
+    group: "Endpoints",
+    eyebrow: "Endpoints",
+    title: "Public Endpoints",
     subtitle:
-      "Daftar lengkap endpoint @Public() untuk Next.js SSR, portal pengunjung, analitik harian, dan pelamar BKK",
+      "Endpoint terbuka (@Public) untuk SSR halaman publik, pencarian global, analitik harian, dan pelamar BKK.",
     iconName: "globe",
     intro:
-      "Endpoint di bawah modul Health dan PublicController dapat diakses tanpa token JWT. Seluruh input form publik dilindungi ValidationPipe, rate limiting ketat, serta honeypot anti-spam field website.",
+      "Seluruh endpoint publik bebas token JWT. Form publik (lamaran BKK dan kontak) dilindungi rate limiter ketat serta field honeypot anti-bot `website`.",
     sections: [
       {
-        id: "health-agregat-pencarian",
-        title: "Health, Agregat Beranda, Search & Analytics",
+        id: "public-core-endpoints",
+        title: "Health, Home, Search & Analytics",
         endpoints: [
           {
             method: "GET",
             path: "/api/v1/health",
-            auth: "Publik",
-            description: "Menjalankan SELECT 1 pada MySQL dan mengembalikan status healthy, database mysql-connected, dan uptimeSeconds.",
+            auth: "Public",
+            description: "Mengecek koneksi MySQL (SELECT 1) dan mengembalikan uptime layanan.",
           },
           {
             method: "GET",
             path: "/api/v1/public/home",
-            auth: "Publik (Cache 60s)",
-            description: "Agregat data beranda via AppCacheService (settings, programs, pengumuman, prestasi, berita, sarana, galeri, mitra, testimoni, FAQ).",
+            auth: "Public · Cache 60s",
+            description: "Payload gabungan beranda (settings, jurusan, pengumuman, prestasi, berita, sarana, mitra, FAQ).",
           },
           {
             method: "GET",
             path: "/api/v1/public/settings",
-            auth: "Publik",
-            description: "Peta SchoolSetting (general_info, contact_info, spmb_config, hero_stats, home_stats).",
+            auth: "Public",
+            description: " Seluruh konfigurasi publik sekolah (general_info, contact_info, spmb_config, hero_stats).",
           },
           {
             method: "GET",
             path: "/api/v1/public/sitemap-data",
-            auth: "Publik",
-            description: "Mengembalikan daftar slug untuk pembuatan sitemap.xml dinamis Next.js.",
+            auth: "Public",
+            description: "Daftar slug konten aktif untuk generator sitemap.xml Next.js.",
           },
           {
             method: "GET",
             path: "/api/v1/public/search",
-            auth: "Publik (30 req / 60s)",
-            description: "Pencarian lintas modul (?q=kata_kunci) pada berita, pengumuman, prestasi, program, lowongan BKK, dan guru.",
+            auth: "Public · 30 req/m",
+            description: "Pencarian global lintas modul dengan parameter ?q=<kata_kunci>.",
           },
           {
             method: "POST",
             path: "/api/v1/public/analytics/hit",
-            auth: "Publik (45 req / 60s)",
-            description: "Merekam counter harian metric: 'page_views' | 'news_reads' | 'bkk_views' | 'spmb_clicks'.",
+            auth: "Public · 45 req/m",
+            description: "Mencatat metrik harian: page_views, news_reads, bkk_views, atau spmb_clicks.",
           },
         ],
       },
       {
-        id: "katalog-konten-publik",
-        title: "Katalog Konten, BKK Apply & Kotak Masuk",
+        id: "public-content-bkk-endpoints",
+        title: "Content Catalog, BKK Apply & Contact",
         endpoints: [
           {
             method: "GET",
-            path: "/api/v1/public/announcements & /:slugOrId",
-            auth: "Publik",
-            description: "Pengumuman PUBLISHED yang belum lewat expiresAt (?category=&limit=).",
+            path: "/api/v1/public/announcements",
+            auth: "Public",
+            description: "Daftar pengumuman PUBLISHED aktif (?category=&limit=). Detail tersedia di /:slugOrId.",
           },
           {
             method: "GET",
-            path: "/api/v1/public/achievements & /:slugOrId",
-            auth: "Publik",
-            description: "Prestasi siswa PUBLISHED (?level=&year=&programCode=&limit=).",
+            path: "/api/v1/public/news",
+            auth: "Public",
+            description: "Daftar berita PUBLISHED (?category=&limit=). Detail /:slugOrId otomatis menaikkan viewsCount.",
           },
           {
             method: "GET",
-            path: "/api/v1/public/news & /:slugOrId",
-            auth: "Publik",
-            description: "Berita PUBLISHED (?category=&limit=); endpoint detail otomatis menambah viewsCount.",
+            path: "/api/v1/public/achievements",
+            auth: "Public",
+            description: "Daftar prestasi siswa (?level=&year=&programCode=&limit=). Detail tersedia di /:slugOrId.",
           },
           {
             method: "GET",
-            path: "/api/v1/public/programs & /:slug",
-            auth: "Publik",
-            description: "Program keahlian aktif beserta relasi ProgramProject karya siswa.",
+            path: "/api/v1/public/programs",
+            auth: "Public",
+            description: "Daftar program keahlian beserta karya siswa. Detail tersedia di /:slug.",
           },
           {
             method: "GET",
-            path: "/api/v1/public/bkk-jobs & /:slugOrId",
-            auth: "Publik",
-            description: "Lowongan kerja & magang BKK (?major=&jobType=&status=&q=).",
+            path: "/api/v1/public/bkk-jobs",
+            auth: "Public",
+            description: "Daftar lowongan kerja BKK (?major=&jobType=&status=&q=). Detail tersedia di /:slugOrId.",
           },
           {
             method: "POST",
             path: "/api/v1/public/bkk-jobs/:slugOrId/apply",
-            auth: "Publik (6 req / 60s)",
-            description: "Lamaran multipart/form-data dengan field CV PDF (maks 3 MB magic byte %PDF-) dan honeypot website; mengembalikan trackingCode.",
+            auth: "Public · 6 req/m",
+            description: "Kirim lamaran kerja (multipart/form-data, CV PDF maks 3 MB) dan terima trackingCode.",
           },
           {
             method: "GET",
             path: "/api/v1/public/bkk-applications/track",
-            auth: "Publik (15 req / 60s)",
-            description: "Cek status lamaran menggunakan query ?code=<trackingCode>&whatsapp=<nomor>.",
+            auth: "Public · 15 req/m",
+            description: "Lacak status lamaran menggunakan ?code=<trackingCode>&whatsapp=<nomor>.",
           },
           {
             method: "GET",
-            path: "/api/v1/public/teachers & /:slugOrId",
-            auth: "Publik",
-            description: "Direktori guru aktif & hierarki orgTier / reportsToId.",
+            path: "/api/v1/public/teachers",
+            auth: "Public",
+            description: "Direktori guru & staf aktif beserta relasi struktur organisasi. Detail di /:slugOrId.",
           },
           {
             method: "GET",
-            path: "/api/v1/public/facilities | /extracurriculars | /galleries",
-            auth: "Publik",
-            description: "Sarana (?campus=KAMPUS_1|KAMPUS_2), ekskul aktif, serta galeri (?category=&mediaType=PHOTO|VIDEO).",
-          },
-          {
-            method: "GET",
-            path: "/api/v1/public/testimonials | /partners | /faqs",
-            auth: "Publik",
-            description: "Testimoni aktif, partner industri, dan FAQ sekolah.",
+            path: "/api/v1/public/facilities",
+            auth: "Public",
+            description: "Daftar fasilitas sekolah (?campus=KAMPUS_1|KAMPUS_2). Juga tersedia /extracurriculars, /galleries, /testimonials, /partners, /faqs.",
           },
           {
             method: "POST",
             path: "/api/v1/public/inquiries",
-            auth: "Publik (6 req / 60s)",
-            description: "Mengirim pesan kotak masuk publik dari halaman /kontak (dengan validasi & honeypot website).",
+            auth: "Public · 6 req/m",
+            description: "Mengirim pesan dari formulir halaman /kontak.",
           },
         ],
       },
@@ -719,189 +616,115 @@ curl -X POST http://localhost:4000/api/v1/auth/refresh \\
   {
     id: "api-admin-crud",
     tab: "api",
-    group: "Endpoint Admin",
-    eyebrow: "Admin CMS API",
-    title: "Endpoint Admin CMS & Aturan DTO",
+    group: "Endpoints",
+    eyebrow: "Endpoints",
+    title: "Admin CMS & Media API",
     subtitle:
-      "Referensi lengkap operasi tulis/baca /api/v1/admin/*, izin role, invalidasi cache, dan log audit otomatis",
+      "Endpoint manajemen konten, pipeline rekrutmen BKK, Drive Pustaka Media, pengaturan, dan audit log.",
     iconName: "code",
     intro:
-      "Setiap mutasi pada AdminController wajib membawa JWT Bearer token yang valid, melewati whitelist ValidationPipe ketat (properti tidak dikenal ditolak HTTP 400), otomatis membersihkan cache publik, dan menulis baris baru di audit_logs.",
+      "Setiap endpoint mutasi (POST, PATCH, PUT, DELETE) di bawah /api/v1/admin menjalankan invalidasi cache publik secara instan dan menyimpan jejak audit.",
     sections: [
       {
-        id: "daftar-admin-publikasi-akademik",
-        title: "Modul Publikasi, Akademik & BKK",
+        id: "admin-cms-endpoints",
+        title: "CMS, BKK & System Endpoints",
         endpoints: [
           {
             method: "GET",
+            path: "/api/v1/admin/dashboard/stats",
+            auth: "All Roles",
+            description: "Mengambil kpis, moduleReadiness (4 segmen chart), dailyAnalytics, dan aktivitas terbaru.",
+          },
+          {
+            method: "POST",
             path: "/api/v1/admin/announcements",
-            auth: "Semua Role",
-            description: "Daftar semua pengumuman admin; POST / PATCH mendukung semua role, DELETE dibatasi SUPER_ADMIN, HUMAS_EDITOR, SPMB_PANITIA.",
+            auth: "All Roles",
+            description: "CRUD di /admin/announcements & /:id (DELETE: Super/Humas/SPMB).",
           },
           {
-            method: "GET",
-            path: "/api/v1/admin/news (+ POST/PATCH/DELETE)",
+            method: "POST",
+            path: "/api/v1/admin/news",
             auth: "SUPER_ADMIN, HUMAS_EDITOR",
-            description: "CRUD artikel berita lengkap (content HTML disanitasi via sanitizeRichHtml).",
+            description: "CRUD artikel berita di /admin/news & /:id. Juga berlaku sama untuk /admin/achievements.",
           },
           {
-            method: "GET",
-            path: "/api/v1/admin/achievements (+ POST/PATCH/DELETE)",
+            method: "PATCH",
+            path: "/api/v1/admin/programs/:id",
             auth: "SUPER_ADMIN, HUMAS_EDITOR",
-            description: "CRUD prestasi lomba, piagam PDF, dan programId.",
+            description: "Memperbarui profil jurusan; CRUD karya siswa tersedia di /admin/program-projects.",
           },
           {
-            method: "GET",
-            path: "/api/v1/admin/programs & /admin/program-projects",
-            auth: "SUPER_ADMIN, HUMAS_EDITOR",
-            description: "PATCH /admin/programs/:id untuk edit jurusan & CRUD /admin/program-projects untuk karya siswa.",
-          },
-          {
-            method: "GET",
-            path: "/api/v1/admin/bkk-jobs (+ POST/PATCH/DELETE)",
+            method: "POST",
+            path: "/api/v1/admin/bkk-jobs",
             auth: "SUPER_ADMIN, BKK_OFFICER",
-            description: "Kelola lowongan kerja (major: SEMUA|PPLG|TEKNIK_MESIN, jobType: FULL_TIME|MAGANG_PKL, status: OPEN|CLOSED|DRAFT).",
+            description: "CRUD lowongan kerja; manajemen pelamar & CSV export di /admin/bkk-applications(/export).",
           },
           {
-            method: "GET",
-            path: "/api/v1/admin/bkk-applications (+ PATCH/DELETE & /export)",
-            auth: "SUPER_ADMIN, BKK_OFFICER",
-            description: "Update pipeline pelamar (NEW -> REVIEWING -> INTERVIEW -> ACCEPTED -> REJECTED), adminNotes, serta export CSV.",
-          },
-        ],
-      },
-      {
-        id: "daftar-admin-profil-layanan-sistem",
-        title: "Modul Profil Sekolah, Interaksi & Sistem",
-        endpoints: [
-          {
-            method: "GET",
-            path: "/api/v1/admin/teachers | /facilities | /extracurriculars | /galleries",
+            method: "POST",
+            path: "/api/v1/admin/teachers",
             auth: "SUPER_ADMIN, HUMAS_EDITOR",
-            description: "CRUD direktori guru/hierarki bagan, sarana KAMPUS_1/2, ekskul, dan galeri PHOTO/VIDEO.",
-          },
-          {
-            method: "GET",
-            path: "/api/v1/admin/partners | /testimonials | /faqs",
-            auth: "Super + Humas / BKK / SPMB",
-            description: "Partners: Super/Humas/BKK. Testimoni & FAQ: Super/Humas/SPMB.",
-          },
-          {
-            method: "GET",
-            path: "/api/v1/admin/inquiries (+ PATCH/DELETE)",
-            auth: "Baca/Edit: Semua | Hapus: SUPER_ADMIN",
-            description: "Kelola status kotak masuk (UNREAD, READ, REPLIED, ARCHIVED) dan internalNotes.",
+            description: "CRUD guru/staf, /facilities, /extracurriculars, dan /galleries.",
           },
           {
             method: "PUT",
             path: "/api/v1/admin/settings/:key",
-            auth: "GET: Semua | PUT: SUPER_ADMIN, SPMB_PANITIA",
-            description: "Memperbarui nilai JSON pengaturan (spmb_config, general_info, contact_info, hero_stats, home_stats).",
-          },
-          {
-            method: "GET",
-            path: "/api/v1/admin/users (+ POST/PATCH/DELETE)",
-            auth: "Khusus SUPER_ADMIN",
-            description: "Membuat akun operator baru (password min 8 karakter, hash Argon2id), ubah role/status aktif, atau hapus operator.",
-          },
-          {
-            method: "GET",
-            path: "/api/v1/admin/audit-logs",
-            auth: "Semua Role (?limit=)",
-            description: "Membaca log audit sistem terurut terbaru.",
+            auth: "SUPER_ADMIN, SPMB_PANITIA",
+            description: "Memperbarui JSON pengaturan sekolah. Manajemen operator khusus SUPER_ADMIN di /admin/users.",
           },
         ],
       },
-    ],
-  },
-  {
-    id: "api-admin-media-stats",
-    tab: "api",
-    group: "Media & Statistik",
-    eyebrow: "Drive & KPI Endpoint",
-    title: "Pustaka Media & Dashboard Stats API",
-    subtitle:
-      "Spesifikasi upload file aman (Magic Byte + Sharp WebP), paginasi Pustaka Drive, dan struktur KPI /admin/dashboard/stats",
-    iconName: "harddrive",
-    intro:
-      "Modul MediaController (/admin/media) dan endpoint ringkasan /admin/dashboard/stats dirancang agar cepat menggunakan query agregat paralel dan komposisi indeks basis data.",
-    sections: [
       {
-        id: "endpoint-media-drive",
-        title: "Endpoint Pustaka Media (/admin/media)",
+        id: "media-drive-endpoints",
+        title: "Media Drive Endpoints (/admin/media)",
         endpoints: [
           {
             method: "POST",
             path: "/api/v1/admin/media/upload",
-            auth: "Semua Role (Multipart 'file' + optional 'folder')",
-            description: "Mendeteksi magic bytes JPEG/PNG/WebP (maks 5 MB) atau PDF (maks 10 MB). Gambar otomatis dikonversi ke WebP <=1920px q84.",
-          },
-          {
-            method: "GET",
-            path: "/api/v1/admin/media",
-            auth: "Semua Role (?folder=&limit=)",
-            description: "Daftar ringkas aset terbaru hingga maks 100 baris untuk picker modal.",
+            auth: "All Roles",
+            description: "Upload multipart field 'file' + 'folder'. Validasi magic bytes + kompresi otomatis Sharp WebP <=1920px.",
           },
           {
             method: "GET",
             path: "/api/v1/admin/media/library",
-            auth: "Semua Role (?q=&folder=&type=all|image|pdf&skip=&take=)",
-            description: "Endpoint utama Drive /admin/pustaka: mengembalikan items, total, hasMore, dan summary (totalFiles, totalBytes, folders).",
+            auth: "All Roles",
+            description: "Query lengkap Pustaka Media (?q=&folder=&type=all|image|pdf&skip=0&take=30).",
           },
           {
             method: "DELETE",
             path: "/api/v1/admin/media/:id",
             auth: "SUPER_ADMIN, HUMAS_EDITOR",
-            description: "Menghapus file fisik di storage/uploads/ serta catatan MediaAsset dan menulis audit MEDIA_DELETE.",
+            description: "Menghapus berkas fisik dari storage/uploads/ serta catatan MediaAsset.",
           },
         ],
-      },
-      {
-        id: "kontrak-dashboard-stats",
-        title: "Struktur Payload GET /api/v1/admin/dashboard/stats",
         codeBlocks: [
           {
-            label: "Contoh Respons /admin/dashboard/stats",
+            label: "Upload cURL",
+            language: "bash",
+            code: `curl -X POST http://localhost:4000/api/v1/admin/media/upload \\
+  -H "Authorization: Bearer <ACCESS_TOKEN>" \\
+  -F "file=@./kegiatan-sekolah.jpg" \\
+  -F "folder=news"`,
+          },
+          {
+            label: "Library Response",
             language: "json",
             code: `{
-  "kpis": {
-    "totalPublishedEntities": 92,
-    "announcementsCount": 5,
-    "achievementsCount": 8,
-    "newsCount": 6,
-    "programsCount": 2,
-    "projectsCount": 6,
-    "openJobsCount": 6,
-    "totalApplicationsCount": 14,
-    "newApplicationsCount": 3,
-    "teachersCount": 42,
-    "facilitiesCount": 8,
-    "extracurricularsCount": 6,
-    "galleriesCount": 12,
-    "partnersCount": 10,
-    "testimonialsCount": 4,
-    "faqsCount": 6,
-    "unreadInquiriesCount": 2,
-    "mediaCount": 34,
-    "totalMediaBytes": 8421090,
-    "pendingReviewCount": 5,
-    "draftOrPausedCount": 0,
-    "moduleReadinessPct": 95,
-    "totalNewsViews": 1420
-  },
-  "moduleReadiness": {
-    "readinessPct": 95,
-    "totalEntities": 97,
-    "segments": [
-      { "key": "perhatian", "label": "Perlu Tindak Lanjut", "count": 5 },
-      { "key": "publikasi", "label": "Publikasi Aktif", "count": 19 },
-      { "key": "karier", "label": "BKK & Industri", "count": 22 },
-      { "key": "profil", "label": "Profil & Akademik", "count": 51 }
-    ]
-  },
-  "dailyAnalytics": [
-    { "date": "2026-12-06", "pageViews": 120, "newsReads": 42, "bkkViews": 18, "spmbClicks": 9 }
-  ]
+  "items": [
+    {
+      "id": "cm4media01",
+      "filename": "9a1f02b4-7c1e.webp",
+      "originalName": "kegiatan-sekolah.jpg",
+      "mimeType": "image/webp",
+      "sizeBytes": 148200,
+      "width": 1920,
+      "height": 1080,
+      "url": "/uploads/2026/12/9a1f02b4-7c1e.webp",
+      "folder": "news"
+    }
+  ],
+  "total": 34,
+  "hasMore": true,
+  "summary": { "totalFiles": 34, "totalBytes": 8421090, "folders": ["bkk", "general", "news"] }
 }`,
           },
         ],
@@ -910,39 +733,190 @@ curl -X POST http://localhost:4000/api/v1/auth/refresh \\
   },
 
   // =========================================================================
-  // TAB 3: PANDUAN TEKNISI (5 HALAMAN ARSITEKTUR, DB, ENV, RAILWAY, VPS)
+  // TAB 3: DEVELOPER & CODING (PETA FILE, RESEP CODING, DEPLOY, RUNBOOK)
   // =========================================================================
   {
-    id: "tech-architecture",
+    id: "tech-file-map",
     tab: "tech",
-    group: "Arsitektur & Stack",
-    eyebrow: "System Architecture",
-    title: "Arsitektur Monorepo & Stack Teknologi",
+    group: "Panduan Coding",
+    eyebrow: "Panduan Coding",
+    title: "Peta Kode: Ubah X di File Mana?",
     subtitle:
-      "Spesifikasi dependensi persis Frontend Next.js 16 dan Backend NestJS 11 serta lapisan proteksi keamanan",
-    iconName: "wrench",
+      "Kompas cepat bagi programmer sekolah ketika diminta memodifikasi tampilan, validasi, menu, atau alur bisnis.",
+    iconName: "compass",
     intro:
-      "Repositori dikelola sebagai dua paket terpisah (frontend dan backend) dengan root package.json menggunakan concurrently (^10.0.7) dan cross-env (^10.1.0) untuk orkestrasi lokal.",
+      "Seluruh kode dibagi rapi menjadi dua workspace: frontend/ (Next.js 16 App Router) dan backend/ (NestJS 11 + Prisma MySQL). Gunakan peta berikut untuk langsung menuju file yang tepat.",
     sections: [
       {
-        id: "rincian-package-versi",
-        title: "Versi Paket Utama Terpasang",
+        id: "kompas-modifikasi-cepat",
+        title: "Tabel Lokasi File Berdasarkan Kebutuhan",
         table: {
-          headers: ["Lapisan", "Teknologi & Versi", "Peran Utama"],
+          headers: ["Kebutuhan Modifikasi", "File Sumber", "Catatan Teknis"],
           rows: [
-            ["Frontend Core", "next 16.4.6, react 19.3.0, typescript 5", "App Router SSR, Cache Components (cacheComponents: true), AVIF/WebP image optimization"],
-            ["UI & Visualisasi", "tailwindcss 4.3.3, shadcn/ui (new-york), recharts ^3.11.3, lucide-react ^1.80.0, lightswind ^3.2.5", "Antarmuka editorial, grafik donat c-chart-21, portal dropdown AdminSelect & marquee mitra"],
-            ["Backend Core", "@nestjs/* ^11.0.1, @prisma/client ^6.6.0", "REST API modular (/api/v1), DI guards, DTO validation pipe, Prisma ORM MySQL 8.0"],
-            ["Keamanan & Media", "argon2 ^0.45.2, helmet ^8.3.0, sharp ^0.35.6", "Password hashing Argon2id, HTTP security headers, konversi WebP otomatis"],
+            ["Warna tema hijau/emas, font & variabel grafik", "frontend/app/globals.css", "Ubah --marhas-primary, --marhas-accent, --chart-1..5, dan blok .dark."],
+            ["Menu navigasi atas / Footer publik", "frontend/components/Navbar.tsx & Footer.tsx", "Kontak & sosmed otomatis membaca SettingsContext."],
+            ["Bagan struktur organisasi guru", "frontend/components/ManagementOrgTree.tsx", "Berdasarkan orgTier (1..5) dan reportsToId."],
+            ["Tambah menu baru di Sidebar Admin", "frontend/components/admin/AdminShell.tsx", "Tambahkan item ke array NAV_ITEMS beserta daftar roles."],
+            ["Dropdown status modern anti-terpotong", "frontend/components/admin/AdminSelect.tsx", "Dirender dengan createPortal ke document.body."],
+            ["Grafik donat Kesiapan Modul", "frontend/components/ui/c-chart-21.tsx", "Data disuplai dari AdminCmsService.getDashboardStats()."],
+            ["Batas MB foto/PDF & kualitas kompresi WebP", "backend/src/modules/media/media.service.ts", "Sharp resize width: 1920, quality: 84; ukuran diatur env MAX_IMAGE_SIZE_MB."],
+            ["Durasi sesi login & lockout salah sandi 5x", "backend/src/modules/auth/auth.service.ts", "Default: kunci akun 15 menit saat failedLoginCount >= 5."],
+            ["Pesan error Bahasa Indonesia & kode ERR", "backend/src/common/filters/all-exceptions.filter.ts", "Tambahkan label kolom baru ke konstanta FIELD_LABELS."],
+            ["Allowlist tag HTML Rich Text Editor", "backend/src/common/utils/sanitize.util.ts", "Fungsi sanitizeRichHtml menyaring tag berbahaya pencegah XSS."],
           ],
         },
       },
+    ],
+  },
+  {
+    id: "tech-coding-backend",
+    tab: "tech",
+    group: "Panduan Coding",
+    eyebrow: "Panduan Coding",
+    title: "Resep Coding Backend & Prisma",
+    subtitle:
+      "Pola standar menambah kolom database, validasi DTO, sanitasi input, cache publik, dan audit log di NestJS.",
+    iconName: "code",
+    intro:
+      "Backend menerapkan ValidationPipe ketat (whitelist: true, forbidNonWhitelisted: true). Setiap properti JSON baru dari frontend wajib memiliki decorator class-validator pada DTO.",
+    sections: [
       {
-        id: "security-headers-frontend-backend",
-        title: "Header Keamanan & Proteksi Lintas Origin",
+        id: "resep-migrasi-prisma",
+        title: "1. Menambah Kolom / Tabel Prisma dengan Aman",
+        steps: [
+          "Edit backend/prisma/schema.prisma. Jika tabel sudah memiliki data, buat kolom baru opsional (String?) atau beri nilai @default(...) agar migrasi produksi mulus.",
+          "Jalankan `npx prisma migrate dev --name nama_perubahan` di komputer lokal untuk membuat file SQL baru di backend/prisma/migrations/.",
+          "Jangan pernah menjalankan `prisma migrate reset` di server produksi. Saat deploy di Railway, skrip `npm run start:railway` otomatis menjalankan `prisma migrate deploy`.",
+        ],
+      },
+      {
+        id: "resep-endpoint-nestjs",
+        title: "2. Pola Standar DTO + Service + Controller",
         paragraphs: [
-          "Frontend (next.config.ts & vercel.json) menonaktifkan X-Powered-By (poweredByHeader: false) dan mengirim X-Content-Type-Options: nosniff, X-Frame-Options: SAMEORIGIN, serta Referrer-Policy: strict-origin-when-cross-origin.",
-          "Backend (src/main.ts) memakai helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }) agar gambar statis /uploads/* dapat dirender dari domain frontend yang berbeda.",
+          "Selalu panggil this.afterWrite(...) setelah operasi tulis agar cache publik 60 detik langsung dibersihkan dan aksi terekam di tabel audit_logs.",
+        ],
+        codeBlocks: [
+          {
+            label: "1. DTO (admin.dto.ts)",
+            language: "ts",
+            code: `export class CreateAgendaDto {
+  @IsString()
+  @MinLength(3)
+  @MaxLength(200)
+  title!: string;
+
+  @IsString()
+  @MinLength(5)
+  description!: string;
+
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
+}`,
+          },
+          {
+            label: "2. Service (admin.service.ts)",
+            language: "ts",
+            code: `async createAgenda(dto: CreateAgendaDto, user: AuthenticatedUser, ip?: string) {
+  const created = await this.prisma.agenda.create({
+    data: {
+      title: sanitizePlainText(dto.title),
+      description: sanitizePlainText(dto.description),
+      isActive: dto.isActive ?? true,
+    },
+  });
+
+  // Wajib: hapus cache publik & rekam jejak audit
+  await this.afterWrite({
+    user,
+    action: 'AGENDA_CREATE',
+    entity: 'agendas',
+    entityId: created.id,
+    summary: \`Menambahkan agenda "\${created.title}"\`,
+    ip,
+  });
+
+  return created;
+}`,
+          },
+          {
+            label: "3. Controller (admin.controller.ts)",
+            language: "ts",
+            code: `@Roles(AdminRole.SUPER_ADMIN, AdminRole.HUMAS_EDITOR)
+@Post('agendas')
+createAgenda(
+  @Body() dto: CreateAgendaDto,
+  @CurrentUser() user: AuthenticatedUser,
+  @Req() req: AuthenticatedRequest,
+) {
+  return this.adminService.createAgenda(dto, user, req.ip);
+}`,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "tech-coding-frontend",
+    tab: "tech",
+    group: "Panduan Coding",
+    eyebrow: "Panduan Coding",
+    title: "Resep Coding Frontend & UI Admin",
+    subtitle:
+      "Cara fetch SSR tanpa lag, membuat halaman /admin baru, menggunakan AdminSelect, dan memasang konfirmasi aksi kritis.",
+    iconName: "wrench",
+    intro:
+      "Gunakan primitif yang sudah disediakan agar tema terang/gelap, token otorisasi, pemilih Pustaka Media, serta toast error dua lapis berjalan konsisten.",
+    sections: [
+      {
+        id: "pola-kode-frontend",
+        title: "SSR Fetch vs Admin Action dengan Konfirmasi",
+        codeBlocks: [
+          {
+            label: "Public SSR (page.tsx)",
+            language: "tsx",
+            code: `import { serverFetch } from "@/lib/server-api";
+import { resolveMediaUrl } from "@/lib/api";
+
+export default async function PublicSection() {
+  // Otomatis memakai INTERNAL_API_URL dengan batas timeout 3500ms
+  const items = (await serverFetch<NewsItem[]>("/public/news?limit=6")) ?? [];
+
+  return items.map((n) => (
+    <img key={n.id} src={resolveMediaUrl(n.imageUrl)} alt={n.title} />
+  ));
+}`,
+          },
+          {
+            label: "Admin Mutation & Confirm",
+            language: "tsx",
+            code: `const { adminRequest, confirmAction, showToast, showErrorToast } = useAdmin();
+
+async function handleDelete(id: string, name: string) {
+  const accepted = await confirmAction({
+    title: "Hapus Data Ini?",
+    description: \`Data "\${name}" akan dihapus permanen.\`,
+    confirmLabel: "Ya, Hapus",
+    tone: "danger",
+    badgeText: "Permanen",
+  });
+  if (!accepted) return;
+
+  try {
+    await adminRequest(\`/admin/news/\${id}\`, { method: "DELETE" });
+    showToast("Data berhasil dihapus.");
+  } catch (err) {
+    // Otomatis menampilkan userMessage + kode ERR-XXXX untuk teknisi
+    showErrorToast(err, "Gagal menghapus data.");
+  }
+}`,
+          },
+        ],
+        callouts: [
+          {
+            tone: "tip",
+            text: "Sebelum push kodingan baru ke GitHub/Railway, selalu jalankan: `npm run build` di backend, lalu `npm run lint && npx tsc --noEmit && npm run build` di frontend.",
+          },
         ],
       },
     ],
@@ -950,166 +924,131 @@ curl -X POST http://localhost:4000/api/v1/auth/refresh \\
   {
     id: "tech-database-schema",
     tab: "tech",
-    group: "Basis Data",
-    eyebrow: "Prisma & MySQL 8.0",
-    title: "Skema 21 Model, Indeks & 7 Migrasi",
+    group: "Infrastruktur",
+    eyebrow: "Infrastruktur",
+    title: "Skema 21 Model & 7 Migrasi",
     subtitle:
-      "Pemetaan lengkap seluruh model tabel di backend/prisma/schema.prisma, indeks performa, dan riwayat migrasi",
+      "Ringkasan seluruh tabel MySQL, indeks performa komposit, dan urutan riwayat migrasi Prisma.",
     iconName: "database",
     intro:
-      "Skema Prisma mendefinisikan 21 model relasional MySQL dengan 13 enum dan indeks komposit yang dioptimalkan melalui 7 file migrasi berurutan.",
+      "Skema backend/prisma/schema.prisma terdiri atas 21 model, 13 enum, dan indeks komposit yang menjaga respons kueri tetap di bawah beberapa milidetik.",
     sections: [
       {
-        id: "daftar-21-model-prisma",
-        title: "21 Model Prisma MySQL",
+        id: "ringkasan-21-model",
+        title: "Daftar 21 Model Prisma",
         table: {
-          headers: ["Domain", "Model Prisma", "Tabel MySQL", "Indeks Utama"],
+          headers: ["Domain", "Model Prisma", "Indeks Utama"],
           rows: [
-            ["Autentikasi", "User, AdminSession, AuditLog", "users, admin_sessions, audit_logs", "[role, isActive], [revokedAt, expiresAt], [refreshTokenHash], [createdAt]"],
-            ["Media Drive", "MediaAsset", "media_assets", "[createdAt], [folder, createdAt], [mimeType, createdAt]"],
-            ["Publikasi", "Announcement, NewsArticle, Achievement", "announcements, news_articles, achievements", "[status, isPinned, publishedAt], [status, expiresAt, publishedAt], [status, publishedAt]"],
-            ["Akademik", "Program, ProgramProject", "programs, program_projects", "[isActive, sortOrder], [programId, sortOrder]"],
-            ["BKK", "IndustryPartner, BkkJob, BkkApplication", "industry_partners, bkk_jobs, bkk_applications", "[status, createdAt], [status, major, jobType], [jobId, status]"],
-            ["Profil", "TeacherStaff, Facility, Extracurricular, GalleryItem", "teachers_staff, facilities, extracurriculars, gallery_items", "[isActive, orgTier, sortOrder], [isActive, campus, sortOrder]"],
-            ["Layanan", "Testimonial, Faq, ContactInquiry, SchoolSetting, AnalyticsEventDaily", "testimonials, faqs, contact_inquiries, school_settings, analytics_events_daily", "[status, createdAt], @@unique([eventDate, metricKey])"],
+            ["Auth & Audit", "User, AdminSession, AuditLog", "[role, isActive], [revokedAt, expiresAt], [refreshTokenHash], [createdAt]"],
+            ["Media Drive", "MediaAsset", "[createdAt], [folder, createdAt], [mimeType, createdAt]"],
+            ["Publikasi", "Announcement, NewsArticle, Achievement", "[status, isPinned, publishedAt], [status, expiresAt, publishedAt], [status, publishedAt]"],
+            ["Akademik", "Program, ProgramProject", "[isActive, sortOrder], [programId, sortOrder]"],
+            ["Karier BKK", "IndustryPartner, BkkJob, BkkApplication", "[status, createdAt], [status, major, jobType], [jobId, status]"],
+            ["Profil", "TeacherStaff, Facility, Extracurricular, GalleryItem", "[isActive, orgTier, sortOrder], [isActive, campus, sortOrder]"],
+            ["Layanan", "Testimonial, Faq, ContactInquiry, SchoolSetting, AnalyticsEventDaily", "[status, createdAt], @@unique([eventDate, metricKey])"],
           ],
         },
-      },
-      {
-        id: "daftar-7-migrasi-prisma",
-        title: "7 Migrasi Terverifikasi (backend/prisma/migrations)",
-        steps: [
-          "20261129175328_init_smk_marhas: Tabel inti user, sesi, audit, media, pengumuman, jurusan, prestasi, berita, BKK, guru, sarana, galeri, testimoni, FAQ, kontak, pengaturan.",
-          "20261204132400_phase2_zero_gap_upgrades: Penambahan fitur & pelacakan lanjutan.",
-          "20261204150000_phase3_visual_overhaul: Penyesuaian skema konten visual.",
-          "20261205003000_facility_campus_and_gallery_video: Penambahan campus KAMPUS_1/2 dan video_url pada galeri.",
-          "20261206101000_teacher_hierarchy_biodata: Penambahan orgTier, reportsToId, nipNuptk, biodata lengkap guru.",
-          "20261206124500_announcement_image_url: Penambahan kolom poster image_url pada pengumuman.",
-          "20261206142000_performance_indexes: Penambahan 9 indeks komposit untuk kueri sesi, pengumuman kadaluwarsa, BKK, media, berita, dan audit.",
-        ],
       },
     ],
   },
   {
-    id: "tech-local-env",
+    id: "tech-deploy-railway-vps",
     tab: "tech",
-    group: "Environment & Lokal",
-    eyebrow: "Setup & Validasi",
-    title: "Setup Lokal & Aturan env.validation.ts",
+    group: "Infrastruktur",
+    eyebrow: "Infrastruktur",
+    title: "Environment, Railway & VPS",
     subtitle:
-      "Template environment backend/frontend dan aturan ketat startup NestJS agar tidak terjadi salah konfigurasi rahasia",
-    iconName: "settings",
-    intro:
-      "Backend memvalidasi variabel lingkungan segera saat bootstrap lewat validateEnv di backend/src/config/env.validation.ts. Jika aturan gagal, aplikasi menolak berjalan dengan pesan error eksplisit.",
-    sections: [
-      {
-        id: "aturan-env-backend-frontend",
-        title: "Variabel Wajib & Batasan Validasi",
-        table: {
-          headers: ["Variabel", "Lokasi", "Aturan Validasi / Default"],
-          rows: [
-            ["DATABASE_URL", "backend/.env", "Wajib diawali 'mysql://' (contoh: mysql://user:pass@127.0.0.1:3306/smk_marhas_db)"],
-            ["JWT_ACCESS_SECRET & JWT_REFRESH_SECRET", "backend/.env", "Masing-masing wajib min 32 karakter dan TIDAK BOLEH SAMA"],
-            ["CORS_ORIGINS", "backend/.env", "Daftar origin frontend dipisahkan koma tanpa trailing slash"],
-            ["UPLOAD_DIR, MAX_IMAGE_SIZE_MB, MAX_DOC_SIZE_MB", "backend/.env", "Default: ./storage/uploads, 5 MB (gambar), 10 MB (PDF)"],
-            ["PUBLIC_BACKEND_URL", "backend/.env", "Default http://localhost:4000; di produksi wajib HTTPS domain backend"],
-            ["NEXT_PUBLIC_API_URL & NEXT_PUBLIC_BACKEND_ORIGIN", "frontend/.env.local", "Di-bake saat next build; wajib menunjuk URL backend publik"],
-            ["INTERNAL_API_URL", "frontend/.env.local (Opsional)", "URL jaringan privat/loopback khusus Server-Side Rendering Next.js"],
-          ],
-        },
-        codeBlocks: [
-          {
-            label: "Perintah Setup & Seed Lokal",
-            language: "bash",
-            code: `# 1. Install seluruh dependensi (frontend memakai .npmrc legacy-peer-deps=true)
-npm install
-npm install --prefix backend
-npm install --prefix frontend
-
-# 2. Migrasi & seed database MySQL
-cd backend
-npx prisma migrate deploy
-npx prisma db seed
-cd ..
-
-# 3. Jalankan dev atau build + start produksi lokal
-npm run build
-npm run start:prod`,
-          },
-        ],
-      },
-    ],
-  },
-  {
-    id: "tech-railway-deploy",
-    tab: "tech",
-    group: "Deployment",
-    eyebrow: "Railway Cloud PaaS",
-    title: "Panduan Deploy Produksi ke Railway",
-    subtitle:
-      "Konfigurasi 2 service terpisah (backend & frontend) + 1 MySQL + Volume persisten /app/storage/uploads",
+      "Aturan validasi env.validation.ts, panduan deploy 2 service di Railway + Volume, serta setup VPS Nginx/PM2.",
     iconName: "server",
     intro:
-      "Repositori sudah menyertakan backend/railway.json dan frontend/railway.json dengan builder RAILPACK agar Railway mengenali build command, start command, dan healthcheck path secara otomatis.",
+      "Backend akan menolak berjalan saat startup jika variabel rahasia tidak memenuhi syarat keamanan minimum di src/config/env.validation.ts.",
     sections: [
       {
-        id: "langkah-deploy-railway",
-        title: "Checklist Deploy 2 Service + MySQL di Railway",
+        id: "validasi-env-utama",
+        title: "Variabel Environment Kritis",
+        table: {
+          headers: ["Variabel", "Workspace", "Aturan Wajib"],
+          rows: [
+            ["DATABASE_URL", "backend", "Harus diawali mysql:// (di Railway isi ${{MySQL.MYSQL_URL}})."],
+            ["JWT_ACCESS_SECRET & JWT_REFRESH_SECRET", "backend", "Masing-masing minimal 32 karakter dan wajib berbeda satu sama lain."],
+            ["CORS_ORIGINS", "backend", "Daftar origin frontend dipisahkan koma tanpa garis miring di akhir."],
+            ["UPLOAD_DIR", "backend", "Di Railway wajib /app/storage/uploads sesuai Mount Path Railway Volume."],
+            ["NEXT_PUBLIC_API_URL & NEXT_PUBLIC_BACKEND_ORIGIN", "frontend", "Ditanam saat next build; wajib Redeploy frontend jika URL diubah."],
+          ],
+        },
+      },
+      {
+        id: "ringkasan-deploy-railway",
+        title: "Urutan Deploy Railway",
         steps: [
-          "1. Buat Project Railway -> Tambahkan database MySQL.",
-          "2. Tambah Service 1 (Root Directory: backend): Railway otomatis memakai backend/railway.json (build: npm run build, start: npm run start:railway yang menjalankan prisma migrate deploy && node dist/main, healthcheck: /api/v1/health).",
-          "3. WAJIB pasang Railway Volume pada Service backend dengan Mount Path: /app/storage/uploads, lalu set UPLOAD_DIR=/app/storage/uploads agar foto/PDF tidak hilang saat redeploy.",
-          "4. Set Env Backend: DATABASE_URL=${{MySQL.MYSQL_URL}}, NODE_ENV=production, JWT_ACCESS_SECRET (64 hex), JWT_REFRESH_SECRET (64 hex berbeda), PUBLIC_BACKEND_URL=https://<backend>.up.railway.app, CORS_ORIGINS=https://<frontend>.up.railway.app.",
-          "5. Jalankan `npx prisma db seed` satu kali via Railway CLI atau shell backend.",
-          "6. Tambah Service 2 (Root Directory: frontend): Set NEXT_PUBLIC_API_URL, NEXT_PUBLIC_BACKEND_ORIGIN, dan NEXT_PUBLIC_SITE_URL, lalu Redeploy kedua service bila domain berubah.",
-        ],
-        callouts: [
-          {
-            tone: "tip",
-            text: "Gunakan INTERNAL_API_URL=http://<nama-service-backend>.railway.internal:8080/api/v1 pada frontend jika ingin request SSR metadata & beranda berjalan lewat private network Railway yang lebih cepat.",
-          },
+          "Buat project Railway dan tambahkan plugin database MySQL.",
+          "Deploy service pertama dengan Root Directory `backend` (otomatis membaca backend/railway.json) dan pasang Volume ke `/app/storage/uploads`.",
+          "Jalankan `npx prisma db seed` satu kali pada shell backend untuk mengisi 4 akun role dan data awal.",
+          "Deploy service kedua dengan Root Directory `frontend` (otomatis membaca frontend/railway.json), isi NEXT_PUBLIC_*, dan sesuaikan CORS_ORIGINS backend.",
         ],
       },
     ],
   },
   {
-    id: "tech-vps-troubleshooting",
+    id: "tech-emergency-runbook",
     tab: "tech",
-    group: "Operasional VPS",
-    eyebrow: "VPS, Backup & Debug",
-    title: "Deploy VPS, Backup Harian & Troubleshooting",
+    group: "Playbook Darurat",
+    eyebrow: "Playbook Darurat",
+    title: "Playbook Insiden & Debug Cepat",
     subtitle:
-      "Nginx reverse proxy, SSL Certbot, PM2 ecosystem.config.cjs, otomasi cron backup-mysql.sh, dan diagnosa error",
-    iconName: "wrench",
+      "Solusi instan saat admin lupa password, akun terkunci 15 menit, melacak kode ERR-XXXX, atau restore backup.",
+    iconName: "shield",
     intro:
-      "Selain Railway, proyek siap dijalankan di VPS Ubuntu 22.04/24.04 menggunakan Nginx reverse proxy, MySQL user lokal terbatas, PM2, dan skrip backup otomatis 14 hari.",
+      "Gunakan kumpulan perintah darurat ini ketika terjadi kendala operasional mendadak di server produksi maupun lokal.",
     sections: [
       {
-        id: "vps-nginx-pm2-backup",
-        title: "Ringkasan VPS & Skrip Backup Otomatis",
-        paragraphs: [
-          "Pada VPS, Nginx melayani path /api/ ke port 4000, /uploads/ langsung ke disk dengan header immutable 365 hari, dan / ke Next.js port 3000. PM2 backend dikonfigurasi di backend/ecosystem.config.cjs.",
-          "Skrip produksi scripts/backup-mysql.sh melakukan dump terkompresi MySQL 8.0 sekaligus mengarsipkan backend/storage/uploads/ dengan retensi otomatis 14 hari (disarankan dijadwalkan pukul 02:00 WIB lewat crontab).",
-        ],
+        id: "reset-password-dan-unlock",
+        title: "Reset Password Darurat & Buka Kunci Akun",
         codeBlocks: [
           {
-            label: "Cron Backup Harian VPS (pukul 02:00 WIB)",
+            label: "Reset Super Admin (Node CLI)",
             language: "bash",
-            code: `chmod +x /var/www/Company_Profile_Marhas/scripts/backup-mysql.sh
-0 2 * * * /var/www/Company_Profile_Marhas/scripts/backup-mysql.sh >> /var/log/marhas-backup.log 2>&1`,
+            code: `cd backend
+node -e '
+const argon2 = require("argon2");
+const { PrismaClient } = require("@prisma/client");
+const p = new PrismaClient();
+(async () => {
+  const hash = await argon2.hash("PasswordBaruDarurat#2027!", {
+    type: argon2.argon2id, memoryCost: 19456, timeCost: 2, parallelism: 1
+  });
+  await p.user.update({
+    where: { email: "admin@smkmarhas.sch.id" },
+    data: { passwordHash: hash, isActive: true, failedLoginCount: 0, lockedUntil: null }
+  });
+  console.log("Password Super Admin berhasil direset!");
+})().finally(() => p.$disconnect());
+'`,
+          },
+          {
+            label: "Unlock Akun 15m (SQL)",
+            language: "sql",
+            code: `UPDATE users
+SET failed_login_count = 0, locked_until = NULL
+WHERE email = 'humas@smkmarhas.sch.id';`,
+          },
+          {
+            label: "Restore Backup VPS",
+            language: "bash",
+            code: `# Restore dump MySQL harian dari scripts/backup-mysql.sh
+gunzip < /var/backups/smk-marhas/db_smk_marhas_YYYYMMDD_HHMMSS.sql.gz | mysql -u marhas_app -p smk_marhas_db`,
           },
         ],
       },
       {
-        id: "matriks-troubleshooting-teknisi",
-        title: "Matriks Troubleshooting Teknisi",
+        id: "checklist-diagnosa-cepat",
+        title: "Diagnosa Gejala Umum",
         table: {
-          headers: ["Gejala", "Akar Masalah", "Langkah Perbaikan"],
+          headers: ["Gejala di Lapangan", "Penyebab", "Solusi"],
           rows: [
-            ["Backend gagal startup sebelum listen()", "env.validation.ts menolak DATABASE_URL non-mysql:// atau secret < 32 karakter / sama", "Generate 2 secret berbeda dengan `openssl rand -hex 32` dan cek DATABASE_URL"],
-            ["Login sukses lalu kembali ke /admin/login saat reload", "Cookie marhas_rt diblokir karena CORS_ORIGINS salah atau backend tidak memakai HTTPS di NODE_ENV=production", "Pastikan CORS_ORIGINS berisi URL persis frontend dan gunakan HTTPS di Railway"],
-            ["npm install gagal di frontend", "Konflik peer dependency React 19 jika --legacy-peer-deps diabaikan", "Pastikan file frontend/.npmrc berisi `legacy-peer-deps=true` tetap ada"],
-            ["Gambar upload 404 setelah redeploy Railway", "Railway Volume belum di-mount ke /app/storage/uploads", "Mount Railway Volume ke /app/storage/uploads dan sesuaikan UPLOAD_DIR"],
+            ["Muncul kode ERR-XXXXXXXX pada toast merah", "Exception terdeteksi AllExceptionsFilter", "Cari ID ERR-XXXXXXXX di Railway Deploy Logs / pm2 logs untuk melihat baris error persisnya."],
+            ["Login sukses tetapi terpental saat reload halaman", "Cookie marhas_rt ditolak browser", "Pastikan CORS_ORIGINS memuat domain HTTPS frontend secara persis tanpa slash akhir."],
+            ["Data diedit langsung di SQL namun web belum berubah", "Cache in-memory 60 detik masih aktif", "Tunggu maksimal 60 detik atau simpan perubahan lewat panel /admin agar cache langsung bersih."],
           ],
         },
       },
@@ -1155,7 +1094,7 @@ export function formatDocPageAsMarkdown(page: DocPageItem): string {
     }
     if (section.codeBlocks) {
       for (const cb of section.codeBlocks) {
-        lines.push(`### ${cb.label}`, `\`\`\`${cb.language}`, cb.code, "\`\`\`", "");
+        lines.push(`### ${cb.label}`, `\`\`\`${cb.language}`, cb.code, "```", "");
       }
     }
     if (section.callouts) {
