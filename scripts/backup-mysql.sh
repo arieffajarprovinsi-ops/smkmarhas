@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Daily MySQL 8.0 & Uploads Backup Script — SMK Marhas Margahayu
+# Daily MySQL 8.0 & Uploads Backup Script - SMK Marhas Margahayu
 # Recommended Cron (02:00 WIB daily):
 #   0 2 * * * /var/www/Company_Profile_Marhas/scripts/backup-mysql.sh >> /var/log/marhas-backup.log 2>&1
 # ==============================================================================

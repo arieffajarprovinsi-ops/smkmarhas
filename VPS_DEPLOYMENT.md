@@ -1,4 +1,4 @@
-# Panduan Deployment VPS Produksi — SMK Marhas Margahayu
+# Panduan Deployment VPS Produksi - SMK Marhas Margahayu
 
 Panduan ini menjelaskan langkah deployment penuh **Frontend Next.js 16** + **Backend NestJS 11** + **Database MySQL 8.0 Lokal di VPS** (Ubuntu 22.04 / 24.04 LTS).
 
