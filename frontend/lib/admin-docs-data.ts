@@ -120,7 +120,7 @@ export const DOC_PAGES: DocPageItem[] = [
         callouts: [
           {
             tone: "info",
-            text: "Akun awal hasil seed dev: admin@smkmarhas.sch.id (SUPER_ADMIN), humas@smkmarhas.sch.id (HUMAS_EDITOR), dan bkk@smkmarhas.sch.id (BKK_OFFICER). Wajib ganti kata sandi di Pengaturan sebelum produksi.",
+            text: "Akun awal hasil seed dev: admin@smkmarhas.sch.id (SUPER_ADMIN), humas@smkmarhas.sch.id (HUMAS_EDITOR), bkk@smkmarhas.sch.id (BKK_OFFICER), dan spmb@smkmarhas.sch.id (SPMB_PANITIA). Wajib ganti kata sandi di Pengaturan sebelum produksi.",
           },
         ],
       },

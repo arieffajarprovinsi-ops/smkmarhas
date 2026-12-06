@@ -243,6 +243,7 @@ npm run start:prod
 | `admin@smkmarhas.sch.id` | `SUPER_ADMIN` | `INITIAL_ADMIN_PASSWORD` di `.env` (default dev: `MarhasUnggul#2027!`) |
 | `humas@smkmarhas.sch.id` | `HUMAS_EDITOR` | `MarhasHumas#2027!` |
 | `bkk@smkmarhas.sch.id` | `BKK_OFFICER` | `MarhasBkk#2027!` |
+| `spmb@smkmarhas.sch.id` | `SPMB_PANITIA` | `MarhasSpmb#2027!` |
 
 *Segera ubah password seluruh akun bawaan di menu `/admin/pengaturan` sebelum aplikasi dipublikasikan ke internet!*
 
